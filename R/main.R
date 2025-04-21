@@ -8,6 +8,7 @@ library(tidyverse)
 library(terra)
 library(tidyterra)
 library(mapview)
+library(tmap)
 library(sf)
 library(stringr)      
 # library(purrr)   
@@ -91,6 +92,9 @@ mapview(rice_30yr_depo_shp)
       
       rice_poly_hightide_04_2024 <- sf::read_sf('../GEP/rois/rice/Rice_poly_HighTide_4_2024.kml') |>
         st_zm(drop = TRUE, what = 'ZM')
+      
+      tmap(rice_poly_hightide_08_2003)
+      
       
       # Manually traced diff between the above 2 polygons for just the NW tip
       
@@ -269,7 +273,7 @@ sf::st_write(roi_test, '../GEE/rois/tests/Rice_Poly_2000_test.shp')
 
 library(stars)
 library(gdalcubes)
-library(tmap)
+
 
   # ========================
   # single image processing
@@ -315,13 +319,13 @@ raster::cellStats(rice_2000_ex, stat = 'sd')
 
 
     # --- Rice (entire) area
-    # img_stack.files = list.files("../GEE/images/rice/entire_island", pattern = ".tif", recursive = TRUE, full.names = TRUE) 
+    img_stack.files = list.files("../GEE/images/rice/entire_island", pattern = ".tif", recursive = TRUE, full.names = TRUE) 
     
     # --- Rice (delta/new) area
-    #img_stack.files = list.files("../GEE/images/rice/delta_island", pattern = ".tif", recursive = TRUE, full.names = TRUE) 
+    img_stack.files = list.files("../GEE/images/rice/delta_island", pattern = ".tif", recursive = TRUE, full.names = TRUE) 
 
     # --- Lord (delta/new) area
-    img_stack.files = list.files("../GEE/images/lord", pattern = ".tif", recursive = TRUE, full.names = TRUE) 
+    #img_stack.files = list.files("../GEE/images/lord", pattern = ".tif", recursive = TRUE, full.names = TRUE) 
     
     # data cubes (gdalcubes/stars, maybe terra) seem useful but designed to work directly with the satellite imagery.
     # also, gdalcubes::create_image_collection() stackes individual images in a list sames as (or similar to) the 
@@ -354,8 +358,6 @@ raster::cellStats(rice_2000_ex, stat = 'sd')
       # names       : NDVI, NDVI, NDVI, NDVI, NDVI, NDVI, ... 
       
       
-      # --- rename
-      Lord_Landsat7_stack <- img_stack
       
       
       N <- nchar(img_stack.files[1])
@@ -363,17 +365,32 @@ raster::cellStats(rice_2000_ex, stat = 'sd')
       years <- unlist(lapply(img_stack.files,function(x){stringr::str_sub(x, -8,-5)}))
       names(img_stack) <- years
       
+      # --- rename
+      Rice_EntireIsland_Landsat7_stack <- img_stack
+      Lord_Landsat7_stack <- img_stack
       
     # ========================
     # Plotting
     # ========================
     # https://r-tmap.github.io/tmap-book/nutshell.html
     
+      # --- Rice (entire island)
+      Rice_EntireIsland_NDVI_ex2023 <-tm_shape(Rice_EntireIsland_Landsat7_stack$`2023`) +
+                                          tm_raster(col.scale = tm_scale_continuous(values = ndvicols)) +
+                                          #tm_shape(delta_rice_shp) +
+                                          tm_lines(lwd = 2) +
+                                          tm_layout(main.title = "Rice Island ROI",bg.color = "lightblue")
+      
+      tmap_save(Rice_EntireIsland_NDVI_ex2023,'./figs/maps/Rice_EntireIsland_NDVI_ex2023.png')
+      
+      
+      
       # --- delta area / site
       
    
       delta_rice_shp <- sf::st_intersection(rice_poly_hightide_04_2024,rice_poly_hightide_08_2003)
-      delta_rice_shp <- sf::st_difference(rice_poly_hightide_04_2024,rice_poly_hightide_08_2003)
+      
+      #delta_rice_shp <- sf::st_difference(rice_poly_hightide_04_2024,rice_poly_hightide_08_2003)
       
       # no: delta_lord_shp <- terra::intersect(lord_roi_06_2023.shp,lord_roi_08_2000.shp)
       

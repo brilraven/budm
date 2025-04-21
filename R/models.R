@@ -37,8 +37,15 @@ library(brms)
 library(tidybayes)
 library(bayesplot)
 library(readxl)
+library("ggsci") # color palettes
 
 
+theme_set(theme_bw())
+cbbPalette <- c("#cccccc", "#000000", "#F0E442", "#E69F00", "#D55E00", "#a50f15", "#56B4E9", "#0072B2", "#009E73", "#006d2c", "#CC79A7","#756bb1")
+
+
+zcols <- c("#006d2c","#756bb1", "#0072B2","#E69F00")
+  
 # ###############################
 # path/workspace
 # ###############################
@@ -46,8 +53,8 @@ library(readxl)
 
 path = paste0(getwd(),'/')
 
-WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData' 
-
+# WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData' 
+WorkSpace = 'BUDM_Isl_NDVI_Models_4_11_25.RData' 
 
 # load(paste0(path,WorkSpace))  
 
@@ -60,8 +67,10 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
 # Appendix A. Simulated data
 # Appendix B. Test models
 # Appendix C. Sean test data
-# Appendix D. Main models repeated w/out West Sand Island (zone a)
-
+# Appendix D. Main models (w/ default priors) repeated w/out West Sand Island (zone a) and w/out zones (a & f) - Each only has 1 site
+# Appendix E. Prior predicitive simulations
+# Appendix F. Main models (w/ regulating priors)
+# Appendix G. McElreath ex 14.1.3
 
 # ############################
 # Data
@@ -73,7 +82,7 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
   # ========================  
 
 
-  # As of 3-21-25, Sean still has to process East Sand Island & Port of Ilwaco. I have some confusion as to what
+  # As of 3-21-25, Sean still has to process East Sand Island & Port of Ilwaco. 
     # --- file paths
     files  <- list.files(path = '../data/LCR_NDVI',
                          recursive=T,
@@ -233,107 +242,185 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
  
 # tidybayes:
     # https://mjskay.github.io/tidybayes/articles/tidy-brms.html
+    
   # =======================
   # Fits
   # =======================   
+  # exploratory fits (me#) have been moved to fits/exploratory
+  # based on preliminary observations, repeating model fits with only data from zones b-e
   # Some notational challenges:
     # https://stats.stackexchange.com/questions/532046/mathematical-notation-for-mixed-effect-model-with-no-intercept
     
     
     # :::::::::::::::::::::
+    # data mods
+    # :::::::::::::::::::::
+    # See Appendix D.
+    
+      # --- dropping zone (a) & (b)
+      # dz3 <- dz |> filter(!zone %in% c('a','f'))
+      
+    
+    # :::::::::::::::::::::
     # Using default priors
     # :::::::::::::::::::::
-    me0 <- brm(
-      data = dz,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS,
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_me0"
-    )
-    # No warnings
     
-    me1 <- brm(
-              data = dz,
-              family = Beta,
-              formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site),
-              # prior = prior(normal(0, 1), class = b) +
-              #   prior(gamma(4, 0.1), class = phi),
-              cores = 4, 
-              seed = 1973,
-              file = "fits/fit_me1"
-            )
-    # No Warning messages
-    
-    # I *think* that the above is varying both the slope and intercept by site
-    me1 <- brm(
-      data = dz,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_me1"
-    )
-    # No Warning messages
-    
-    
-      # --- the above (all models, really) are difficult to interpret. Trying Andrew Heiss' approach of modeling the beta parameters separately.
-      me1x <- brm(
-                bf(meanNDVI ~ 0 + Intercept + yearS + (yearS | site),
-                   phi ~ 0 + Intercept + yearS + (yearS | site)),
-                data = dz,
+      m0_dz3 <- brm(
+                data = dz3,
                 family = Beta,
-                cores = 4, 
+                formula = meanNDVI ~ 0 + Intercept,
+                # prior = prior(normal(0, 1), class = b) +
+                #   prior(gamma(4, 0.1), class = phi),
+                cores = 4,
+                iter = 5e3,
                 seed = 1973,
-                file = "fits/fit_me1x"
-                
+                file = "fits/dz3/m0_dz3"
+              )
+      # No warnings
+    
+      
+      
+      # bumping up the iteractions to 5e3 resolved the ESS warning. Doing the same with the above for an initial comparison.
+      m00_dz3 <- brm(
+        data = dz3,
+        family = Beta,
+        formula = meanNDVI ~ 0 + Intercept + (1 | site),
+        # prior = prior(normal(0, 1), class = b) +
+        #   prior(gamma(4, 0.1), class = phi),
+        cores = 4,
+        iter = 5e3,
+        seed = 1973,
+        file = "fits/dz3/m00_dz3"
       )
-      # Warning messages:
-      # 1: There were 1000 transitions after warmup that exceeded the maximum treedepth. Increase max_treedepth above 10. See
-      # https://mc-stan.org/misc/warnings.html#maximum-treedepth-exceeded 
-      # 2: Examine the pairs() plot to diagnose sampling problems
+      # Warning message:
+      #   Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
+      #   Running the chains for more iterations may help. See
+      #   https://mc-stan.org/misc/warnings.html#bulk-ess 
+      # default iter: 2e3
+      
+      # --- get default priors for methods 1st draft:
+      get_prior(m00_dz3)
+      
+      get_formula(m00_dz3)
+      
+      # --- varying intercepts across sites
       
       
+      m1_dz3 <- brm(
+                data = dz3,
+                family = Beta,
+                formula = meanNDVI ~ 0 + Intercept + yearS + (1 | site),
+                # prior = prior(normal(0, 1), class = b) +
+                #   prior(gamma(4, 0.1), class = phi),
+                cores = 4,
+                iter = 5e3,
+                seed = 1973,
+                file = "fits/dz3/m1_dz3"
+              )
+      # No Warning messages
     
-    me2 <- brm(
-      data = dz,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS + zone + (yearS | site),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_me2"
-    )
-    # No warnings
+      # --- varying slopes and intercepts across sites
+      m2_dz3 <- brm(
+        data = dz3,
+        family = Beta,
+        formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site),
+        cores = 4,
+        iter = 5e3, 
+        seed = 1973,
+        file = "fits/dz3/m2_dz3"
+      )
+      # No Warning messages
     
-    me3 <- brm(
-      data = dz,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_me3"
-    )
-    # No warnings
+      # --- + effect of hydrogeomorphic zone + varying slopes and intercepts across sites
+      m3_dz3 <- brm(
+        data = dz3,
+        family = Beta,
+        formula = meanNDVI ~ 0 + Intercept + yearS + zone + (yearS | site),
+        # prior = prior(normal(0, 1), class = b) +
+        #   prior(gamma(4, 0.1), class = phi),
+        cores = 4,
+        iter = 5e3, 
+        seed = 1973,
+        file = "fits/dz3/m3_dz3"
+      )
+      # No warnings
+      
+        # --- Giving each zone its own intercept
+        # I am still not savvy enough to run these properly. Chains look miserable. Ran it two different ways, unsuccessfully
+        # for an approach suggested by Burkner, see: https://discourse.mc-stan.org/t/index-approach-for-categorical-predictors-in-a-multi-level-model-featuring-continuous-variables-in-brms/19924/3
+        # None of these tested approaches resolved the warnings shown or improved convergence (chain behavior)
+        m3b_dz3 <- brm(
+          data = dz3,
+          family = Beta,
+          bf(
+            meanNDVI ~ a + b,
+            a ~ 0 + Intercept + yearS + (yearS | site),
+            b ~ 0 + zone,
+            # a ~ 0 + Intercept,
+            # b ~ 0 + zone,
+            # c ~ 0 + yearS + (yearS | site), 
+            nl = TRUE),
+          # prior = prior(normal(0, 1), class = b) +
+          #   prior(gamma(4, 0.1), class = phi),
+          cores = 4,
+          iter = 5e3, 
+          seed = 1973,
+          file = "fits/dz3/m3b_dz3"
+        )
+        # Warning messages (@ 5e3 iter):
+        # 1: There were 10000 transitions after warmup that exceeded the maximum treedepth. Increase max_treedepth above 10. See
+        # https://mc-stan.org/misc/warnings.html#maximum-treedepth-exceeded 
+        # 2: Examine the pairs() plot to diagnose sampling problems
+        # 
+        # 3: The largest R-hat is 2.38, indicating chains have not mixed.
+        # Running the chains for more iterations may help. See
+        # https://mc-stan.org/misc/warnings.html#r-hat 
+        # 4: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
+        # Running the chains for more iterations may help. See
+        # https://mc-stan.org/misc/warnings.html#bulk-ess 
+        # 5: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
+        # Running the chains for more iterations may help. See
+        # https://mc-stan.org/misc/warnings.html#tail-ess 
+        
+    
+      # --- + interaction (hydrogeomorphic zone) x (yearS) + varying slopes and intercepts across sites
+        m4_dz3 <- brm(
+          data = dz3,
+          family = Beta,
+          formula = meanNDVI ~ 0 + Intercept + yearS * zone + (yearS | site),
+          # prior = prior(normal(0, 1), class = b) +
+          #   prior(gamma(4, 0.1), class = phi),
+          cores = 4,
+          iter = 5e3, 
+          seed = 1973,
+          file = "fits/dz3/m4_dz3"
+        )
+        # No warnings
+        
+          m4b_dz3 <- brm(
+          data = dz3,
+          family = Beta,
+          formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
+          # prior = prior(normal(0, 1), class = b) +
+          #   prior(gamma(4, 0.1), class = phi),
+          cores = 4,
+          iter = 5e3, 
+          seed = 1973,
+          file = "fits/dz3/m4b_dz3"
+        )
+      # No warnings
     
     # --- This has slopes varying across sites and i
-    me4 <- brm(
-      data = dz,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site) + (1 | zone),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_me4"
-    )  
+    # me4 <- brm(
+    #   data = dz,
+    #   family = Beta,
+    #   formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site) + (1 | zone),
+    #   # prior = prior(normal(0, 1), class = b) +
+    #   #   prior(gamma(4, 0.1), class = phi),
+    #   cores = 4, 
+    #   seed = 1973,
+    #   file = "fits/fit_me4"
+    # )  
     # Warning messages:
     # 1: There were 206 divergent transitions after warmup. See
     # https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
@@ -341,16 +428,16 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
     # 2: Examine the pairs() plot to diagnose sampling problems
  
     # --- random slope nested within sites, which are nested within zones
-    me5 <- brm(
-      data = dz,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS + (0 + yearS | zone/site),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_me5"
-    )  
+    # me5 <- brm(
+    #   data = dz,
+    #   family = Beta,
+    #   formula = meanNDVI ~ 0 + Intercept + yearS + (0 + yearS | zone/site),
+    #   # prior = prior(normal(0, 1), class = b) +
+    #   #   prior(gamma(4, 0.1), class = phi),
+    #   cores = 4, 
+    #   seed = 1973,
+    #   file = "fits/fit_me5"
+    # )  
     # Warning messages:
     # 1: There were 35 divergent transitions after warmup. See
     # https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
@@ -365,7 +452,7 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
       # Convergence
       # :::::::::::::::::
       
-        fit <- me4
+        fit <- m2_dz3 # m1_dz3, m2_dz3, m3_dz3, m4_dz3
         
         # Visualize chains
         plot(fit)
@@ -390,6 +477,16 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
         # https://cran.r-project.org/web/packages/bayesplot/vignettes/visual-mcmc-diagnostics.html#effective-sample-size
         bayesplot::mcmc_neff(neff_vals)  + theme_bw() 
         
+        
+        # --- autocorrelation
+        # get_variables(fit)
+        # https://discourse.mc-stan.org/t/hierarchical-model-with-temporal-autocorrelation/17024/9
+        
+        mcmc_acf(fit, pars = 'b_yearS', type = "acf")
+        
+        
+        # --- pairs plot
+        mcmc_plot(fit, type = "pairs")
       # :::::::::::::::::
       # Fits
       # :::::::::::::::::
@@ -410,225 +507,807 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_3_21_25.RData'
       # =======================
       # --- Model Comparison
       # =======================
-    
-    
-        me0 <- add_criterion(me0, c("loo", "waic"))
-        me1 <- add_criterion(me1, c("loo", "waic"))
-        # Automatically saving the model object in 'fits/fit_me1.rds'
+      # See the following discussion on elpd_diff: https://discourse.mc-stan.org/t/loo-comparison-in-reference-to-standard-error/4009  
+        
+        
+        m0_dz3 <- add_criterion(m0_dz3, c("loo", "waic"))
+        
+        m00_dz3 <- add_criterion(m00_dz3, c("loo", "waic"))
+        # Warning message:
+        # 6 (2.0%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        
+        m1_dz3 <- add_criterion(m1_dz3, c("loo", "waic"))
         # Warning messages:
-        #   1: Found 2 observations with a pareto_k > 0.7 in model 'me1'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
-        #   2:  9 (2.6%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        # 1: Found 1 observations with a pareto_k > 0.7 in model 'm1_dz3'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        # 2:6 (2.0%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
         
-        me2 <- add_criterion(me2, c("loo", "waic"))
+        m2_dz3 <- add_criterion(m2_dz3, c("loo", "waic"))
         # Warning messages:
-          # 1: Found 3 observations with a pareto_k > 0.7 in model 'me2'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
-          # 2: 10 (2.9%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        # 1: Found 3 observations with a pareto_k > 0.7 in model 'm2_dz3'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        # 2: 8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        psis(m2_dz3, newdata = NULL) # 3 points are bad. Which ones?
         
-        me3 <- add_criterion(me3, c("loo", "waic"))
+        library
+        # using script from S.K's R.M's v2 brms v2 book; section 7.5.2 # https://bookdown.org/content/4857/ulysses-compass.html
+        bad_pts <- loo::loo(m2_dz3) |> 
+                    loo::pareto_k_ids(threshold = 0.5)
+        dz3[bad_pts,]
+        # A tibble: 4 × 6
+        # site             id  year yearS meanNDVI zone 
+        # <chr>         <dbl> <dbl> <dbl>    <dbl> <chr>
+        # 1 Browns Island     1  2021    22    0.188 c    
+        # 2 Pillar            9  2021    22    0.140 b    
+        # 3 Tennasillahe     12  2021    22    0.139 b    
+        # 4 Welch            13  2021    22    0.148 b    
+        
+        
+        m3_dz3 <- add_criterion(m3_dz3, c("loo", "waic"))
         # Warning messages:
-        #   1: Found 3 observations with a pareto_k > 0.7 in model 'me3'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
-        #   2: 9 (2.6%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        #   1: Found 1 observations with a pareto_k > 0.7 in model 'm3_dz3'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        #   2: 8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
         
-        me4 <- add_criterion(me4, c("loo", "waic"))
+        m4_dz3 <- add_criterion(m4_dz3, c("loo", "waic"))
         # Warning messages:
-        # 1: Found 2 observations with a pareto_k > 0.7 in model 'me4'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
-        # 2: 9 (2.6%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        #   1: Found 3 observations with a pareto_k > 0.7 in model 'm4_dz3'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        #   2: 8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
         
-        w_loo <- loo_compare(me0, me1, me2, me3, me4, criterion = "loo") 
-        #    elpd_diff se_diff
-        # me3    0.0       0.0 
-        # me1   -0.2       2.4 
-        # me2   -0.6       1.4 
-        # me4   -0.8       2.1 
-        # me0 -266.1      33.7 
+        m4b_dz3 <- add_criterion(m4b_dz3, c("loo", "waic"))
+        # Warning messages:
+        #   1: Found 3 observations with a pareto_k > 0.7 in model 'm4_dz3'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        #   2: 8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
         
-        # me0 is so bad (and completely ignores the potential for temporal associations). Drop it
-        w_loo2 <- loo_compare(me1, me2, me3, me4, criterion = "loo") 
-        #         elpd_diff se_diff
-              # me3  0.0       0.0   
-              # me1 -0.2       2.4   
-              # me2 -0.6       1.4   
-              # me4 -0.8       2.1   
+        w_loo <- loo_compare(m0_dz3, m00_dz3, m1_dz3, m2_dz3, m3_dz3, m4_dz3, m4b_dz3, criterion = "loo") 
+        print(w_loo, simplify = FALSE)
+        #      elpd_diff se_diff
+        # m3_dz3   0.0       0.0  
+        # m2_dz3  -1.1       0.8  
+        # m4_dz3  -1.2       1.3  
+        # m1_dz3 -11.0       8.2  
         
+        w_loo2 <- loo_compare(m00_dz3, m1_dz3, m2_dz3, m3_dz3, m4_dz3, criterion = "loo") 
+        # rownames(w) <- c("M1", "M2", "M3", "M4")
+        m_dz3_loo <- w_loo2[, 7:8] %>% 
+                      data.frame() %>% 
+                      rownames_to_column("model_name") %>% 
+                      mutate(model_name = fct_reorder(model_name, looic, .desc = T)) %>% 
+                      
+                      ggplot(aes(x = looic, y = model_name, 
+                                 xmin = looic - se_looic, 
+                                 xmax = looic + se_looic)) +
+                      geom_pointrange(shape = 19) +
+                      labs(title = "Leave-One-Out Cross Validation",
+                           x = NULL, y = NULL) +
+                      theme(axis.text.x = element_text(size = 14),
+                            axis.text.y = element_text(size = 20)) +
+                      theme_bw()
         
-        rownames(w) <- c("M1", "M2", "M3", "M4", "M0")
-        me_loo <- w_loo2[, 7:8] %>% 
-                    data.frame() %>% 
-                    rownames_to_column("model_name") %>% 
-                    mutate(model_name = fct_reorder(model_name, looic, .desc = T)) %>% 
-                    
-                    ggplot(aes(x = looic, y = model_name, 
-                               xmin = looic - se_looic, 
-                               xmax = looic + se_looic)) +
-                    geom_pointrange(shape = 19) +
-                    labs(title = "Leave-One-Out Cross Validation",
-                         x = NULL, y = NULL) +
-                    theme(axis.text.x = element_text(size = 14),
-                          axis.text.y = element_text(size = 20)) +
-                    theme_bw()
+        ggsave(paste0(path,'figs/dz3_Models_Comps_LOOCV.jpg'), m_dz3_loo, width = 3, height = 3, dpi = 150)
         
-        ggsave(paste0(path,'figs/ModelComps_LOOCV.jpg'), me_loo, width = 3, height = 3, dpi = 150)
+        "In brms, elpd_loo represents the expected log pointwise predictive density, a measure of out-of-sample predictive accuracy, while looic (LOO information criterion) is simply -2 times elpd_loo, providing an information criterion for model comparison"
+        rownames(w_loo2) <- c('M3', 'M2', 'M4', 'M1', 'M0')
+        m_dz3_elpd_diff <- w_loo2[, 1:2] %>% 
+                              data.frame() %>% 
+                              rownames_to_column("model") %>% 
+                              mutate(model = fct_reorder(model, elpd_diff, .desc = T)) %>% 
+                              
+                              ggplot(aes(x = elpd_diff, y = model, 
+                                         xmin = elpd_diff - se_diff, 
+                                         xmax = elpd_diff + se_diff)) +
+                              geom_pointrange(shape = 19) +
+                              ylab('Models') +
+                              xlab(bquote(Delta~ELPD)) +
+                              # labs(title = '',
+                              #      x = , y = 'Models') +
+          theme(axis.title = element_text(size = 12),
+                axis.text.x = element_text(size = 10),
+                axis.text.y = element_text(size = 10, face = 'bold')
+          ) 
         
-        w <- loo_compare(me0, me1, me2, me3, criterion = "waic") 
-        #    elpd_diff se_diff
-        # me3    0.0       0.0 
-        # me2   -0.9       1.3 
-        # me1   -1.2       2.2 
-        # me0 -267.1      32.6 
+        ggsave(paste0(path,'figs/dz3_Models_Comps_DeltaELPD.jpg'), m_dz3_elpd_diff, width = 3, height = 3, dpi = 150)
         
-        w |>  print(simplify = F)
-    
+        ggsave(paste0(path,'figs/dz3_Models_Comps_DeltaELPD_sansTitle.jpg'), m_dz3_elpd_diff, width = 3, height = 3, dpi = 300)
+        
       # =======================
       # --- ICC
       # =======================
         
-        performance::icc(me1)
+        # performance::icc(m2_dz3)
         # NA
+        
+        performance::variance_decomposition(m1_dz3)
+        ## Variance Ratio (comparable to ICC)
+        # Ratio: 0.76  CI 95%: [0.68 0.82]
+        
   # ==========================
   # Summaries
   # ==========================       
-    
-    print(me1)
+  
+      # very handy:
+        # m <- <model>
+        # posterior::summarise_draws(m, "mean", "sd",  ~quantile(.x, probs = c(0.025, 0.975)))
         
-    print(me3)
-        
-    
-    # :::::::::::::::::
+    # :::::::::::::::::::::::::: 
     # 	quick parameter plots 
-    # :::::::::::::::::  
+    # :::::::::::::::::::::::::: 
+  
+      # ------------------------
+      # --- m0 vs. m00: compare intercepts
+      # ------------------------
+        
+        get_variables(m0_dz3)   
+          m0_dz3, m00_dz3  
+          
+          bind_rows(
+            m0_dz3 |>
+              as_draws_df() |>
+              select(b_Intercept) |>
+              mutate(model = 'M0'),
+            
+            m00_dz3 |>
+              as_draws_df() |>
+              select(b_Intercept) |>
+              mutate(model = 'M00') 
+          ) |>
+          
+            ggplot(aes(x = b_Intercept, color = model, fill = model)) +
+            stat_halfeye(.width = c(.68, .95)) +
+            geom_vline(xintercept = 0, linetype = 2) +
+            scale_fill_tron(alpha = 0.5)    
+        
+        # ------------------------
+        # --- M1
+        # ------------------------  
+          
+          # --- m00 vs. m1: compare intercepts
+          get_variables(m1_dz3)   
+          
+            bind_rows(
+              m00_dz3 |>
+                as_draws_df() |>
+                select(b_Intercept) |>
+                mutate(model = 'M00'),
+              
+              m1_dz3 |>
+                as_draws_df() |>
+                select(b_Intercept) |>
+                mutate(model = 'M1') 
+            ) |>
+          
+            ggplot(aes(x = b_Intercept, color = model, fill = model)) +
+            stat_halfeye(.width = c(.68, .95)) +
+            geom_vline(xintercept = 0, linetype = 2) +
+            scale_fill_d3(alpha = 0.5)  
+        
+        # ------------------------
+        # --- M2
+        # ------------------------  
+            
+        # --- m1 vs. m2: compare slopes
+        get_variables(m1_dz3)   
+        
+          bind_rows(
+            m1_dz3 |>
+              as_draws_df() |>
+              select(b_yearS) |>
+              mutate(model = 'M1'),
+            
+            m2_dz3 |>
+              as_draws_df() |>
+              select(b_yearS) |>
+              mutate(model = 'M2') 
+          ) |>
+          
+            ggplot(aes(x = b_yearS, color = model, fill = model)) +
+            stat_halfeye(.width = c(.68, .95)) +
+            geom_vline(xintercept = 0, linetype = 2) +
+            scale_fill_d3(alpha = 0.5)  
+        
+          # ---  m1 vs. m2 vs m3: slope yearS 
+            bind_rows(
+              m1_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                mutate(model = 'M1'),
+              
+              m2_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                mutate(model = 'M2'),
+              
+              m3_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                mutate(model = 'M3') 
+            ) |>
+              
+              ggplot(aes(x = b_yearS, color = model, fill = model)) +
+              stat_halfeye(.width = c(.68, .95)) +
+              geom_vline(xintercept = 0, linetype = 2) +
+              scale_fill_d3(alpha = 0.5)  
+                  
+        # ------------------------
+        # --- M3
+        # ------------------------ 
+          
+            # --- m3 year effect
+            get_variables(m3_dz3)
+            m3_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                ggplot(aes(x = b_yearS)) +
+                stat_halfeye(.width = c(.68, .95)) +
+                geom_vline(xintercept = 0, linetype = 2) +
+                scale_y_continuous(NULL, breaks = NULL) 
+            
+            # --- m3 zone effect
+            get_variables(m3_dz3)
+            m3_dz3 |>
+              as_draws_df() |>
+              select(b_yearS) |>
+              ggplot(aes(x = b_yearS)) +
+              stat_halfeye(.width = c(.68, .95)) +
+              geom_vline(xintercept = 0, linetype = 2) +
+              scale_y_continuous(NULL, breaks = NULL) 
+            
+            m3_dz3_zone_ParamPlot <- m3_dz3 |> 
+                                        mcmc_plot(variable = c("b_zonec","b_zoned", "b_zonee"), 
+                                                  prob = 0.68,
+                                                  prob_outer = 0.95,
+                                                  regex = T) +
+                                          geom_vline(xintercept = 0, linetype = 'dashed') +
+                                          #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
+                                          ggtitle("Zone effects") +
+                                          theme(axis.text.y = element_text(hjust = 0),
+                                                plot.title = element_text(size = 11, face = "bold"))   
+            ggsave(paste0(path,'figs/m3_dz3_zone_ParamPlot.jpg'), m3_dz3_zone_ParamPlot, width = 3, height = 3, dpi = 150)
+            
     
-    # --- zone (zone a becomes the reference and since it's weaker than zones b & c it may be hard to interpret visually)
-      # m2_param_plot <- me2 |> mcmc_plot(variable = "b_z",
-      #                                 prob = 0.68,
-      #                                 prob_outer = 0.95,
-      #                                 regex = TRUE) +
-      # geom_vline(xintercept = 0, linetype = 'dashed') +
-      # #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
-      # ggtitle("zone effects on slopes") +
-      # theme(axis.text.y = element_text(hjust = 0),
-      #       plot.title = element_text(size = 11, face = "bold")) 
-    
-    # --- zone x yearS  
-    me3_param_plot <- me3 |> mcmc_plot(variable = "b_y",
-                      prob = 0.68,
-                     prob_outer = 0.95,
-                      regex = TRUE) +
-                      geom_vline(xintercept = 0, linetype = 'dashed') +
-                      #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
-                      ggtitle("zone effects on slopes") +
-                      theme(axis.text.y = element_text(hjust = 0),
-                            plot.title = element_text(size = 11, face = "bold")) 
-    
-    ggsave(paste0(path,'figs/me3_Parameters_YearS_x_Zone.jpg'),me3_param_plot, width = 4, height = 3, dpi = 150)
-    
-    
+        # ------------------------
+        # --- M4
+        # ------------------------ 
+            
+          # ---  Slope estimates across: m2:m4: yearS slope
+            bind_rows(
+              m2_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                mutate(model = 'M2'),
+              
+              m3_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                mutate(model = 'M3'),
+              
+              m4_dz3 |>
+                as_draws_df() |>
+                select(b_yearS) |>
+                mutate(model = 'M4') 
+              ) |>
+              mutate(b_nat = plogis(b_yearS)) |> # still hard to interpret given the scale of the NDVI metric. 
+            
+              ggplot(aes(x = b_yearS, color = model, fill = model)) +
+              stat_halfeye(.width = c(.68, .95)) +
+              geom_vline(xintercept = 0, linetype = 2) +
+              scale_fill_d3(alpha = 0.5)
+          
+          # ---  Slope estimates across: m2:m4: yearS slope  
+          #  m4_dz3_pop_slope <- m4_dz3 |>
+            m2_dz3_pop_slope <- m2_dz3 |>
+                                  as_draws_df() |>
+                                  select(b_yearS) |>
+                                  
+                                  ggplot(aes(x = b_yearS)) +
+                                  stat_halfeye(.width = c(.68, .95)) +
+                                  geom_vline(xintercept = 0, linetype = 2) +
+                                  #scale_y_continuous(NULL, breaks = NULL) +
+                                  scale_fill_manual(values = cbbPalette[10]) +
+                                  # scale_fill_d3(alpha = 0.5) +
+                                  xlab(bquote(Beta[1]~(yearS))) +
+                                  ylab('Density') +
+                                  theme(axis.title = element_text(size = 12),
+                                        axis.text.x = element_text(size = 10),
+                                        axis.text.y = element_text(size = 10)
+                                  ) 
+            
+          ggsave(paste0(path,'figs/m2_dz3_pop_slope.jpg'), m2_dz3_pop_slope, width = 3, height = 3, dpi = 300)
+            
+          ggsave(paste0(path,'figs/m4_dz3_pop_slope.jpg'), m4_dz3_pop_slope, width = 3, height = 3, dpi = 250)
+          
+          # ---  m4b: yearS x zone (can't get an interaction across all factor levels in m4 because the first level becomes the reference and & this removes that interaction level)
+          m4b_dz3_pop_slope <- m4b_dz3 |>
+                                  as_draws_df() |>
+                                  select(starts_with("b_yearS:")) |>
+                                  rename(
+                                    B = `b_yearS:zoneb`,
+                                    C = `b_yearS:zonec`,
+                                    D = `b_yearS:zoned`,
+                                    E = `b_yearS:zonee`
+                                  ) |>
+                                  pivot_longer(everything(),
+                                               names_to = 'zone',
+                                               values_to = 'beta') |>
+                                  ggplot(aes(x = beta, color = zone, fill = zone)) +
+                                  stat_halfeye(.width = c(.68, .95), alpha = 0.5) +
+                                  geom_vline(xintercept = 0, linetype = 2) +
+                                  # scale_fill_d3(alpha = 0.5) +
+                                  # scale_color_d3(alpha = 0.5) +
+                                  scale_fill_manual(values = zcols) +
+                                  xlab(bquote(Beta[1]~(yearS))) +
+                                  ylab('Density') +
+            theme(legend.position = 'none',
+                  axis.title = element_text(size = 12),
+                  axis.text.x = element_text(size = 10),
+                  axis.text.y = element_text(size = 10, face = 'bold')
+            ) 
+                                   
+          
+          ggsave(paste0(path,'figs/m4b_dz3_slopes_x_zone.jpg'), m4b_dz3_pop_slope, width = 3, height = 3.5, dpi = 300)
+          
+          ggsave(paste0(path,'figs/m4b_dz3_slopes_x_zone_sansLeg.jpg'), m4b_dz3_pop_slope, width = 3, height = 3.0, dpi = 250)
+          
+          
+          # ------------------------
+          # --- Random effects (M2, M3) [logit scale]
+          # ------------------------ 
+          # Using M3
+          # --- m2, m3: Correlation between random slopes and intercepts (sigmas from covariance matrix)
+          
+          
+          m2_dz3_slope_Intercept_cor_sigmas <- m2_dz3 |>
+          #m3_dz3_slope_Intercept_cor_sigmas <- m3_dz3 |>
+            
+                                                  as_draws_df() |>
+                                                  select(cor_site__Intercept__yearS) |>
+                                                  
+                                                  ggplot(aes(x = cor_site__Intercept__yearS)) +
+                                                  stat_halfeye(.width = c(.68, .95)) +
+                                                  geom_vline(xintercept = 0, linetype = 2) +
+                                                  scale_fill_tron(alpha = 0.5) +
+                                                  xlab(expression(paste('Intercept-Slope Sigma Correlations,',rho))) +
+                                                  #xlab(bquote(Intercept-Slope~Correlation,~rho)) +
+                                                  ylab('Density') +
+                                                  theme(legend.position = 'right',
+                                                        axis.text.x = element_text(size = 14),
+                                                        axis.text.y = element_text(size = 14)
+                                                  ) 
+          
+          ggsave(paste0(path,'figs/m2_dz3_slope_Intercept_cor_sigmas.jpg'), m2_dz3_slope_Intercept_cor_sigmas, width = 3, height = 3, dpi = 250)
+          ggsave(paste0(path,'figs/m3_dz3_slope_Intercept_cor_sigmas.jpg'), m3_dz3_slope_Intercept_cor_sigmas, width = 3, height = 3, dpi = 250)
+          
+          
+          
+          # ------------------------
+          # --- Random effects (M2, M3) [predictor scale]
+          # ------------------------ 
+          # Using M3
+          # --- m2, m3: Correlation between random slopes and intercepts (sigmas from covariance matrix)
+          
+          
+          m2_dz3 |>
+            as_draws_df() |>
+            select(cor_site__Intercept__yearS) |>
+            mutate(rho_p)
+            
+            ggplot(aes(x = cor_site__Intercept__yearS)) +
+            stat_halfeye(.width = c(.68, .95)) +
+            geom_vline(xintercept = 0, linetype = 2) +
+            scale_fill_tron(alpha = 0.5) +
+            xlab(expression(paste('Intercept-Slope Sigma Correlations,',rho))) +
+            #xlab(bquote(Intercept-Slope~Correlation,~rho)) +
+            ylab('Density') +
+            theme(legend.position = 'right',
+                  axis.text.x = element_text(size = 14),
+                  axis.text.y = element_text(size = 14)
+            ) 
+          
+          ggsave(paste0(path,'figs/m2_dz3_slope_Intercept_cor_sigmas.jpg'), m2_dz3_slope_Intercept_cor_sigmas, width = 3, height = 3, dpi = 250)
+          ggsave(paste0(path,'figs/m3_dz3_slope_Intercept_cor_sigmas.jpg'), m3_dz3_slope_Intercept_cor_sigmas, width = 3, height = 3, dpi = 250)
+          
+          
+          # --- how does this pattern vary across zones?
+          m3_dz3_slope_Intercept_cor +
+            facet_grid(~zone)
+          
+          
+          # --- points
+          m2_dz3_slope_Intercept_cor_sigmas_points <- m2_dz3 |>
+          #m3_dz3_slope_Intercept_cor_sigmas_points <- m3_dz3 |>
+                                                        spread_draws(r_site[group,term]) |>
+                                                        summarise_draws() |>
+                                                        select(-c(variable, median, sd, mad, rhat, ess_bulk, ess_tail)) |>
+                                                        pivot_wider(
+                                                          names_from = c(term),
+                                                          values_from = c(mean, q5, q95)) |>
+                                                        rename(site = group) |>
+                                                        mutate(site = str_replace(site, "[.]", " ")) |>
+                                                        
+                                                        ggplot(aes(x = mean_Intercept, y = mean_yearS, color = site)) +
+                                                        geom_point(size = 3, position = position_dodge2(width = -.1)) +
+                                                        geom_errorbar(aes(ymin = q5_yearS, ymax = q95_yearS), linewidth = 1) +
+                                                        geom_errorbarh(aes(xmin = q5_Intercept, xmax = q95_Intercept), linewidth = 1) +
+                                                        geom_smooth(method = 'lm', linetype = 'dashed') +
+                                                        # [not enough colors: scale_color_d3(alpha = 0.75) +
+                                                        #scale_color_manual(values = cbbPalette) +
+                                                        scale_color_d3(palette = "category20", alpha = 0.75) +
+                                                        xlab('Intercepts') +
+                                                        ylab('Slopes') +
+                                                        theme(legend.position = 'right',
+                                                              axis.title = element_text(size = 12),
+                                                              axis.text.x = element_text(size = 10),
+                                                              axis.text.y = element_text(size = 10, face = 'bold')
+                                                        )  
+          
+            ggsave(paste0(path,'figs/m2_dz3_slope_Intercept_cor_sigmas_points.jpg'), m2_dz3_slope_Intercept_cor_sigmas_points, width = 4.0, height = 3.0, dpi = 250)
+          
+            #ggsave(paste0(path,'figs/m3_dz3_slope_Intercept_cor_sigmas_points.jpg'), m3_dz3_slope_Intercept_cor_points, width = 4.0, height = 3.0, dpi = 250)
+          
+            xlab(expression(paste('Intercept-Slope~Estimate Correlations,',rho))) +
+              
+              
+              
+              
+              
+              
+              
+              # --- m2, m3: Correlation between random slopes and intercepts (Estimates (mean))
+              
+              
+              m2_dz3_ree <- bind_rows(
+              
+                              ranef(m2_dz3)$site[,,'Intercept'] |>
+                                as_tibble() |>
+                                mutate(
+                                  parameter = 'Intercept',
+                                  site = rownames(ranef(m2_dz3)$site[,,'Intercept'])
+                                ),
+                              
+                              ranef(m2_dz3)$site[,,'yearS'] |>
+                                as_tibble() |>
+                                mutate(
+                                  parameter = 'yearS',
+                                  site = rownames(ranef(m2_dz3)$site[,,'yearS'])
+                                ))
+              
+                 cor(m2_dz3_ree[m2_dz3_ree$parameter == 'Intercept',]$Estimate,
+                     m2_dz3_ree[m2_dz3_ree$parameter == 'yearS',]$Estimate)    
+                 # -0.8843723
+                 
+                 
+                 m2_dz3_slope_Intercept_cor_Estimates_points <- m2_dz3_ree |>
+                                                                   select(-Est.Error) |>
+                                                                    pivot_wider(
+                                                                      names_from = c(parameter),
+                                                                      values_from = c(Estimate, Q2.5, Q97.5)
+                                                                    ) |>
+                                                                   
+                                                                   ggplot(aes(x = Estimate_Intercept, y = Estimate_yearS, color = site)) +
+                                                                     geom_point(size = 2, position = position_dodge2(width = -.1)) +
+                                                                     geom_errorbar(aes(ymin = Q2.5_yearS, ymax = Q97.5_yearS), linewidth = 1) +
+                                                                     geom_errorbarh(aes(xmin = Q2.5_Intercept, xmax = Q97.5_Intercept), linewidth = 1) +
+                                                                     geom_smooth(method = 'lm', linetype = 'dashed') +
+                                                                     # [not enough colors: scale_color_d3(alpha = 0.75) +
+                                                                     #scale_color_manual(values = cbbPalette) +
+                                                                     scale_color_d3(palette = "category20", alpha = 0.75) +
+                                                                     xlab('Site-level intercepts') +
+                                                                     ylab('Site-level slopes') +
+                                                                     theme(legend.position = 'right',
+                                                                           axis.title = element_text(size = 12),
+                                                                           axis.text.x = element_text(size = 10),
+                                                                           axis.text.y = element_text(size = 10, face = 'bold')
+                                                                     )  
+                 
+                 ggsave(paste0(path,'figs/m2_dz3_slope_Intercept_cor_Estimates_points_dpi300.tiff'), m2_dz3_slope_Intercept_cor_Estimates_points, width = 4.0, height = 3.0, dpi = 300)
+                 
+            
     # :::::::::::::::::::::
     # Posterior predictions
     # :::::::::::::::::::::
-    
-    nd <- crossing(site = unique(dz$site),
-                   yearS = seq(0, 24))
-    
+      
+            
+    nd2 <- crossing(
+              site = unique(dz3$site),
+              yearS = seq(0, 24))
     
     # --- year trends
-    me1_post_pred <- fitted(me1, newdata = nd) |>
-                        bind_cols(nd) |>
-                        ggplot(aes(x = yearS, y = Estimate, fill = site, color = site)) +
-                        # geom_hline(yintercept = 0:1, color = "white") +
-                        # geom_vline(xintercept = 0:1, color = "white") +
-                        geom_point(data = dz, aes(yearS, meanNDVI), color = cbbPalette[2], alpha = 0.5) +
-                        geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5, fill = site),
-                                    linewidth = 0, alpha = 1/2) +
-                        geom_line() +
-                        viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
-                        viridis::scale_color_viridis(discrete = TRUE) + 
-                        facet_wrap(~site) +
-                        coord_cartesian(ylim = c(0, 0.5)) +
-                        xlab("Year (standardized") +
-                        ylab("Expected (mean) NDVI")
-    
-    ggsave(paste0(path,'figs/me1_post_pred.jpg'),me1_post_pred, width = 12, height = 8.5, dpi = 150)
-    
-    
-    # --- year trends x zone
-    nd2 <- crossing(zone = unique(dz$zone),
-                   site = unique(dz$site),
-                   yearS = seq(0, 24))
-    
-    # not working
-    # fitted(me3, newdata = nd2) |>
-    #     bind_cols(nd2) |>
-    #     ggplot(aes(x = yearS, y = Estimate)) +
-    #     # geom_hline(yintercept = 0:1, color = "white") +
-    #     # geom_vline(xintercept = 0:1, color = "white") +
-    #     geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5, fill = zone),
-    #                 linewidth = 0, alpha = 1/2) +
-    #     geom_line() +
-    #     viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
-    #     viridis::scale_color_viridis(discrete = TRUE) + 
-    #     facet_wrap(~zone)
-       
-  
-    # :::::::::::::::::::::
-    # Posterior draws
-    # :::::::::::::::::::::
-    
-    get_variables(me2)
-    
-    # --- slopes (using me1)
-    me1 |>
-      spread_draws(b_yearS, r_site[condition, term]) |>
-      filter(term == 'yearS') |>
-      ggplot(aes(x = b_yearS + r_site)) +
-      stat_halfeye() +
-      geom_vline(xintercept = 0, linetype = 'dashed', color = 'black') +
-      #scale_fill_okabe_ito() +
-      # viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
-      #scale_fill_manual(values = cbbPalette) +
-      labs(x = "slopes", y = "Density", fill = "Site") +
-      theme_bw() +
-      facet_wrap(~condition)
+    m2_dz3_post_pred <- fitted(m2_dz3, newdata = nd2) |>
+                            bind_cols(nd2) |>
+                            # mutate(site = factor(site,
+                            #                      levels = c(
+                            #                        'Rice', 'Miller', 'Pillar', 'Welch', 'Tennasillahe',
+                            #                        'Browns Island', 'Crimms', 'Lord',
+                            #                        'Cottonwood','Howard', 
+                            #                        'Sand Island','Deer Island'
+                            #                      ))) |>
+                            ggplot(aes(x = yearS, y = Estimate)) +
+                            # geom_hline(yintercept = 0:1, color = "white") +
+                            # geom_vline(xintercept = 0:1, color = "white") +
+                            geom_point(data = dz3, aes(yearS, meanNDVI), color = cbbPalette[2], alpha = 0.5) +
+                            geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5), fill = cbbPalette[10],
+                                        linewidth = 0, alpha = 1/2) +
+                            geom_line() +
+                            # scale_fill_jco(alpha = 0.5) +
+                            # scale_color_jco(alpha = 0.5) +
+                            facet_wrap(~site) +
+                            coord_cartesian(ylim = c(0, 0.5)) +
+                            xlab("Year (standardized") +
+                            ylab(bquote(bar(NDVI))) +
+                              theme(legend.position = 'right',
+                                    axis.text.x = element_text(size = 12),
+                                    axis.text.y = element_text(size = 12)
+                              ) 
     
     
-    # --- zone effects (using me2)
-    me2 |>
-      spread_draws(r_site[condition, term]) |>
-      filter(term == 'yearS') |>
-      ggplot(aes(x = r_site, fill = zone)) +
-      stat_halfeye() +
-      geom_vline(xintercept = 0, linetype = 'dashed', color = 'black') +
-      #scale_fill_okabe_ito() +
-      viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
-      #scale_fill_manual(values = cbbPalette) +
-      labs(x = "slopes", y = "Density", fill = "Site") +
-      theme_bw()
-    
-    # :::::::::::::::::::::
-    # Prior Predictive sims
-    # :::::::::::::::::::::
+    ggsave(paste0(path,'figs/m2_dz3_post_pred_300dpi.tiff'), m2_dz3_post_pred, width = 8, height = 8, dpi = 300)
     
     
-    posterior_epred(me1, nd) |> head()
+    ###########################
+    # Work in Progress (3-27-25)
+    ###########################
     
-    me1 |> epred_draws(nd) |>
-      ggplot(aes(x = .epred, fill = site)) +
-      stat_halfeye() +
-      #scale_fill_okabe_ito() +
-      viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
-      #scale_fill_manual(values = cbbPalette) +
-      labs(x = "Predicted mean NDVI", y = "Density", fill = "Site") +
-      theme_bw()
+      # --- year X zone trends
+      # This is admittedly tricky on different fronts.
     
-    +
-      facet_wrap(vars(draw_type)) +
+    sites_b <- dz3 |> filter(zone == 'b') |> pull(site) |> unique()
+    sites_c <- dz3 |> filter(zone == 'c') |> pull(site) |> unique()
+    sites_d <- dz3 |> filter(zone == 'd') |> pull(site) |> unique()
+    sites_e <- dz3 |> filter(zone == 'e') |> pull(site) |> unique()
+    
+      nd3 <- crossing(
+        # zone = unique(dz3$zone),
+        site = unique(dz3$site),
+        yearS = seq(0, 24),
+        ) |>
+        mutate(
+          zone = case_when(
+                      site %in%  sites_b ~'b',
+                      site %in%  sites_c ~'c',
+                      site %in%  sites_d ~'d',
+                      site %in%  sites_e ~'e')
+        )
+    
       
-      theme_clean() +
-      theme(legend.position = "bottom")
-    
+      
+      m4fit <- fitted(m4_dz3, newdata = nd3) |>
+                    bind_cols(nd3)
+      
+      m4_dz3_post_pred <- m4fit |>
+                            #filter(zone == 'b') |>
+                            #group_by(zone) |>
+                            ggplot(aes(x = yearS, y = Estimate, group = site, color = zone, fill = zone)) +
+                            # geom_hline(yintercept = 0:1, color = "white") +
+                            # geom_vline(xintercept = 0:1, color = "white") +
+                            geom_point(data = dz3, aes(yearS, meanNDVI), color = cbbPalette[2], alpha = 0.25) +
+                            geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5), linewidth = 0, alpha = 0.5) + #fill = cbbPalette[9]
+                                        
+                            geom_line(linewidth = 0.5) +
+                            # scale_fill_d3(alpha = 0.5) +
+                            # scale_color_d3(alpha = 0.5) +
+                            scale_fill_manual(values = zcols) +
+                            scale_color_manual(values = zcols) +
+                            facet_grid(~zone, space = 'free') +
+                            coord_cartesian(ylim = c(0, 0.5)) +
+                            xlab("Year (standardized)") +
+                            #ylab(bquote(Primary production,P) )+
+                            #ylab(expression(paste('Primary production, ', italic(P)))) +
+                            ylab(bquote(bar(NDVI))) +
+        theme(legend.position = 'top',
+              axis.title = element_text(size = 12),
+              axis.text.x = element_text(size = 10),
+              axis.text.y = element_text(size = 10, face = 'bold')
+        )  
+      
+      ggsave(paste0(path,'figs/m4_post_pred.jpg'),m4_dz3_post_pred, width = 8, height = 3, dpi = 500)
+      
+      ggsave(paste0(path,'figs/m4_post_pred_LegTop_300dpi.tiff'),m4_dz3_post_pred, width = 8, height = 3, dpi = 300)
+      
+      ###########################
+      # Individual fits
+      ###########################
+      # site order:
+      # zone B: 'Rice', 'Miller', 'Pillar', 'Welch', 'Tennasillahe',
+      # zone C: 'Browns Island', 'Crimms', 'Lord',
+      # zone D: 'Cottonwood','Howard', 
+      # zone E: 'Sand Island','Deer Island'
+                        
+      m3_dz3_fit <- fitted(m3_dz3, newdata = nd3) |>
+                    bind_cols(nd3) 
+      
+      zB_Rice <- m3_dz3_fit |> filter(site == 'Rice') |>
+      
+                  ggplot(aes(x = yearS, y = Estimate)) +
+                  geom_point(data = dz3, aes(yearS, meanNDVI), color = cbbPalette[2], alpha = 0.5) +
+                  geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5), fill = cbbPalette[10],
+                              linewidth = 0, alpha = 1/2) +
+                  geom_line() +
+                  # scale_fill_jco(alpha = 0.5) +
+                  # scale_color_jco(alpha = 0.5) +
+                  facet_wrap(~site) +
+                  coord_cartesian(ylim = c(0, 0.5)) +
+                  xlab("Year (standardized") +
+                  ylab("Expected (mean) NDVI") +
+                  theme(legend.position = 'right',
+                        axis.text.x = element_text(size = 12),
+                        axis.text.y = element_text(size = 12)
+                  ) 
+      
+      
+      
+      
+      
+      
+      
+      ###########################
+      # slopes x site (random effects)
+      ###########################
+      
+      get_variables(m2_dz3)
+      
+      site_zone <- dz3 |> 
+                    distinct_at(vars(site,zone)) |> 
+                    arrange(zone) |>
+                    rename(loc = site) |>
+                    mutate(site = str_replace(loc," ", ".")) |>
+                    select(-loc)  
+                    # failed approach to sort sites: group_by(zone) |>  mutate(site_n = 1:n()) # |> mutate(site = str_replace(site,".", "_")) 
+                   
+      
+      # x <- unique(site_zone$site)
+      # str_detect(x," ")
+      # str_replace(x, " ", ".")
+      
+      # --- using model 2
+      m <- m2_dz3
+      
+      posterior::summarise_draws(m, "mean", "sd",  ~quantile(.x, probs = c(0.025, 0.975)))
+      # A tibble: 32 × 5
+      # variable                             mean       sd     `2.5%`  `97.5%`
+      # <chr>                               <dbl>    <dbl>      <dbl>    <dbl>
+      # 1 b_Intercept                      -1.24     0.184    -1.61      -0.866 
+      # 2 b_yearS                           0.00782  0.00384   0.000577   0.0155
+      # 3 sd_site__Intercept                0.621    0.150     0.406      0.981 
+      # 4 sd_site__yearS                    0.0117   0.00354   0.00629    0.0199
+      
+      m |> spread_draws(b_yearS, r_site[group,term]) |>
+                    filter(term == 'yearS') |>
+                    ungroup() |>
+                    # add the grand mean to the group-specific deviations
+                    mutate(beta_j = b_yearS + r_site) |>
+                    rename(site = group) |>
+                    left_join(site_zone, by = 'site') |>
+                    #arrange(zone, site) |>
+                    select(b_yearS, site, r_site, beta_j, zone) |>
+                    mutate(site = factor(site,
+                                         levels = c(
+                                           'Rice', 'Miller', 'Pillar', 'Welch', 'Tennasillahe',
+                                           'Browns.Island', 'Crimms', 'Lord',
+                                           'Cottonwood','Howard', 
+                                           'Sand.Island','Deer.Island'
+                                         ))) |>
+                    #arrange(site)) |>
+                    # failed attempts to order by 2 variables: see (https://stackoverflow.com/questions/43877663/order-multiple-variables-in-ggplot2)
+                    # mutate(ordering = -as.numeric(zone) + site_n,
+                    #         forcats::fct_reorder(ordering, site_n, .desc = T)) |>
+                    # mutate(zosi = str_c(zone, site_n)) |> ggplot(aes(x = beta_j, y = reorder(zosi, beta_j), fill = zone)) +
+        
+                    # ggplot(aes(x = beta_j, y = fct_reorder(site, beta_j), fill = zone)) +
+                    ggplot(aes(x = beta_j, y = forcats::fct_rev(site), fill = zone)) +
+                      # --- vertical bars based on population slope
+                      geom_vline(xintercept = fixef(m)[2, 1], color = "#000000", size = 1) +
+                      geom_vline(xintercept = fixef(m)[2, 3:4], color = "#000000", linetype = 2) +
+                      # geom_vline(xintercept = 0, color = "#000000", size = 1) +
+                      # geom_vline(xintercept = c(-0.00354, 0.00354), color = "#000000", linetype = 2) +
+                      
+                      stat_halfeye(.width = .5, size = 2/3, alpha = 0.5) +
+                      scale_fill_jco(alpha = 0.5) +
+                      ylab("Site") +
+                      xlab(bquote(Beta)) +
+                      theme(plot.title = element_text(size = 10, face = 'bold'),
+                            axis.text.x = element_text(size = 9),
+                            axis.text.y = element_text(size = 9)
+                      ) 
+        
+        # --- using model 3
+        get_variables(m3_dz3)
+                    m <- m3_dz3
+                    m |> spread_draws(b_yearS, sd_site__yearS, r_site[group,term]) |>
+                      filter(term == 'yearS') |>
+                      ungroup() |>
+                      # add the grand mean to the group-specific deviations
+                      mutate(beta_j = b_yearS + r_site) |>
+                      rename(site = group) |>
+                      left_join(site_zone, by = 'site') |>
+                      arrange(zone, site_n) |>
+                      
+                      mutate(ordering = -as.numeric(zone) + site_n)
+                    ggplot(aes(x = beta_j, y = reorder(site, beta_j), fill = zone)) +
+                      geom_vline(xintercept = fixef(m)[2, 1], color = "#000000", size = 1) +
+                      geom_vline(xintercept = fixef(m)[2, 3:4], color = "#000000", linetype = 2) +
+                      stat_halfeye(.width = .5, size = 2/3, alpha = 0.5) +
+                      scale_fill_jco(alpha = 0.5) +
+                      ylab("Site") +
+                      xlab(bquote(Beta)) +
+                      theme(plot.title = element_text(size = 10, face = 'bold'),
+                            axis.text.x = element_text(size = 9),
+                            axis.text.y = element_text(size = 9)
+                      ) 
+                    
+                    
+                    
+                    
+                    
+      # organize sites by distance from the mouth for plot
+      pd <- m |> spread_draws(b_yearS, r_site[group,term]) |>
+        filter(term == 'yearS') |>
+        # add the grand mean to the group-specific deviations
+        mutate(beta_j = b_yearS + r_site) |>
+        rename(site = group) |>
+        mutate(site_code = case_when(
+          
+        ))
+      
+      
 ##################################################
 # Earlier work
     
-    
+      
+      # :::::::::::::::::::::
+      # Posterior draws
+      # :::::::::::::::::::::
+      
+      get_variables(me2)
+      
+      # --- slopes (using me1)
+      me1 |>
+        spread_draws(b_yearS, r_site[condition, term]) |>
+        filter(term == 'yearS') |>
+        ggplot(aes(x = b_yearS + r_site)) +
+        stat_halfeye() +
+        geom_vline(xintercept = 0, linetype = 'dashed', color = 'black') +
+        #scale_fill_okabe_ito() +
+        # viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
+        #scale_fill_manual(values = cbbPalette) +
+        labs(x = "slopes", y = "Density", fill = "Site") +
+        theme_bw() +
+        facet_wrap(~condition)
+      
+      
+      
+      # --- zone effects (using me2)
+      me2 |>
+        spread_draws(r_site[condition, term]) |>
+        filter(term == 'yearS') |>
+        ggplot(aes(x = r_site, fill = zone)) +
+        stat_halfeye() +
+        geom_vline(xintercept = 0, linetype = 'dashed', color = 'black') +
+        #scale_fill_okabe_ito() +
+        viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
+        #scale_fill_manual(values = cbbPalette) +
+        labs(x = "slopes", y = "Density", fill = "Site") +
+        theme_bw()
+      
+      # :::::::::::::::::::::
+      # Prior Predictive sims
+      # :::::::::::::::::::::
+      
+      
+      posterior_epred(me1, nd) |> head()
+      
+      me1 |> epred_draws(nd) |>
+        ggplot(aes(x = .epred, fill = site)) +
+        stat_halfeye() +
+        #scale_fill_okabe_ito() +
+        viridis::scale_fill_viridis(discrete = TRUE, alpha = 0.5) +
+        #scale_fill_manual(values = cbbPalette) +
+        labs(x = "Predicted mean NDVI", y = "Density", fill = "Site") +
+        theme_bw()
+      
+      +
+        facet_wrap(vars(draw_type)) +
+        
+        theme_clean() +
+        theme(legend.position = "bottom")
+      
+      
     # NDVI values: https://ipad.fas.usda.gov/cropexplorer/Definitions/spotveg.htm
     set.seed(1973)
     
@@ -704,6 +1383,8 @@ m2 <- lme4::lmer(y ~ x + (1 + x | group), data = d) # vary the intercept
 # ############################
 # Appendix A. Simulated data
 # ############################
+
+
 
 # OBJECTIVES -----------------:
 
@@ -1343,79 +2024,775 @@ m2 <- lme4::lmer(y ~ x + (1 + x | group), data = d) # vary the intercept
        
            
 # ############################
-# Appendix D. Main models repeated w/out West Sand Island (zones a & f)
+# Appendix D. Main models repeated w/out the single sites from zones a & f
 # ############################
-   
-    # --- dropping zone (a)
-    dz2 <- dz |> filter(zone != 'a')
+# To Delete. Moved to main section above   
+
+    # # --- dropping zone (a)
+    # dz2 <- dz |> filter(zone != 'a')
+    # 
+    # m3_dz2 <- brm(
+    #   data = dz2,
+    #   family = Beta,
+    #   formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
+    #   # prior = prior(normal(0, 1), class = b) +
+    #   #   prior(gamma(4, 0.1), class = phi),
+    #   cores = 4, 
+    #   seed = 1973,
+    #   file = "fits/fit_m3_dz2"
+    # )         
+    # 
+    # 
+    # 
+    # # --- dropping zone (a) & (b)
+    # dz3 <- dz |> filter(!zone %in% c('a','f'))
+    # 
+    # m3_dz3 <- brm(
+    #   data = dz3,
+    #   family = Beta,
+    #   formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
+    #   # prior = prior(normal(0, 1), class = b) +
+    #   #   prior(gamma(4, 0.1), class = phi),
+    #   cores = 4, 
+    #   seed = 1973,
+    #   file = "fits/fit_m3_dz3"
+    # )  
+    # 
+    # 
+    # 
+    # 
+    # # ==========================
+    # # Summaries
+    # # ==========================       
+    # 
+    # print(me1)
+    # 
+    # print(me3)
+    # 
+    # 
+    # # :::::::::::::::::
+    # # 	quick parameter plots 
+    # # :::::::::::::::::  
+    #  
+    # # --- zone x yearS  
+    # m3_dz2_param_plot <- m3_dz2 |> mcmc_plot(variable = "b_y",
+    #                                    prob = 0.68,
+    #                                    prob_outer = 0.95,
+    #                                    regex = TRUE) +
+    #   geom_vline(xintercept = 0, linetype = 'dashed') +
+    #   #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
+    #   ggtitle("zone effects on slopes") +
+    #   theme(axis.text.y = element_text(hjust = 0),
+    #         plot.title = element_text(size = 11, face = "bold")) 
+    # 
+    # 
+    # m3_dz3_param_plot <- m3_dz3 |> mcmc_plot(variable = "b_y",
+    #                                          prob = 0.68,
+    #                                          prob_outer = 0.95,
+    #                                          regex = TRUE) +
+    #   geom_vline(xintercept = 0, linetype = 'dashed') +
+    #   #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
+    #   ggtitle("zone effects on slopes") +
+    #   theme(axis.text.y = element_text(hjust = 0),
+    #         plot.title = element_text(size = 11, face = "bold")) 
+    # 
+    # 
+    # 
+    # ggsave(paste0(path,'figs/me3_Parameters_YearS_x_Zone.jpg'),me3_param_plot, width = 4, height = 3, dpi = 150)
     
-    m3_dz2 <- brm(
-      data = dz2,
-      family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
-      seed = 1973,
-      file = "fits/fit_m3_dz2"
-    )         
+ 
+# ############################
+# Appendix E. Prior predicitive simulations
+# ############################
+
+        # Solomon Kurz likes using a Normal for the beta priors in Beta models. Below I toy 
+    # around with the normal and then together with a log normal.
+    
+  # =======================
+  # Normal
+  # =======================   
+    
+    # ::::::::::::::::::::::
+    # Prior for mu & varying intercepts
+    # ::::::::::::::::::::::
+    
+    
+    set.seed(2025)
+    
+    tibble(lo = rnorm(n = 1e4, mean = -1, sd = 0.5)) |>
+      mutate(b = plogis(lo)) |> 
+      pivot_longer(everything(), names_to = "metric") |> 
+      
+      ggplot(aes(x = value)) +
+      stat_halfeye(.width = c(.68, .95), p_limits = c(.0001, .9999),fill = cbbPalette[4]) +
+      facet_grid(~metric, scale = 'free_x') +
+      scale_y_continuous(NULL, breaks = NULL) 
+    
+    # ::::::::::::::::::::::
+    # Prior for years
+    # ::::::::::::::::::::::
+    # based on section 4.4.1.3 from S.K's RM's RThinking, v2
+    
+    set.seed(2025)
+    # how many lines would you like?
+    n_lines <- 1e3
+    
+    sigma_year_priors <-    bind_rows(
+          
+          tibble(n = 1:n_lines,
+                 a = rnorm(n_lines, mean = -1, sd = 1),
+                 b = rnorm(n_lines, mean = 0, sd = 1)) |>
+                expand_grid(time = seq(0,24)) |>
+                mutate(sigma = 1,
+                        lo_y = a + b * time,
+                        y = plogis(lo_y)), 
+          
+          tibble(n = 1:n_lines,
+                 a = rnorm(n_lines, mean = -1, sd = 1),
+                 b = rnorm(n_lines, mean = 0, sd = 0.1)) |>
+            expand_grid(time = seq(0,24)) |>
+            mutate(sigma = 0.1,
+                   lo_y = a + b * time,
+                   y = plogis(lo_y)),
+          
+          tibble(n = 1:n_lines,
+                 a = rnorm(n_lines, mean = -1, sd = 1),
+                 b = rnorm(n_lines, mean = 0, sd = 0.01)) |>
+            expand_grid(time = seq(0,24)) |>
+            mutate(sigma = 0.01,
+                   lo_y = a + b * time,
+                   y = plogis(lo_y))
+        ) 
+    
+    sigma_year_priors |>
+          ggplot(aes(x = time, y = y, group = n)) +
+                #geom_hline(yintercept = c(0, 272), linetype = 2:1, linewidth = 1/3) +
+                geom_line(alpha = 1/10) +
+                coord_cartesian(ylim = c(0,1)) +
+                #ggtitle("b ~ dnorm(0, 10)") +
+                theme_classic() +
+                facet_grid(~sigma)
+    
+    sigma_year_priors |> filter(sigma == 0.01) |>
+      ggplot(aes(x = b)) +
+      stat_halfeye(.width = c(.5, .95)) 
+    
+    
+    sigma_year_priors |> filter(sigma == 0.01) |>
+                mutate(trend = case_when(
+                                b > 0 ~ 'positive',
+                                b == 0 ~ 'neutral',
+                                b < 0 ~ 'negative')) |>
+      
+                  ggplot(aes(x = time, y = y, group = n, color = trend)) +
+                  geom_line(alpha = 1/10) +
+                  coord_cartesian(ylim = c(0,1)) +
+                  #ggtitle("b ~ dnorm(0, 10)") +
+                  theme_classic() 
+                                
+      
+      plot(density(b_priors$b))
+      
+  # =======================
+  # Lognormal - nope
+  # =======================    
+      
+    # --- contrast above w/ using lognormal (log-normal doesn't look right)
+    # set.seed(9)
+    # 
+    # bind_rows(
+    #   tibble(lo = rnorm(n = 1e3, mean = -1, sd = 1)) %>% 
+    #     mutate(b = plogis(lo)) %>% 
+    #     pivot_longer(everything(), names_to = "metric") %>% 
+    #     mutate(
+    #           family = 'Normal',
+    #           metric = ifelse(metric == "lo", "log odds", "beta") %>% 
+    #           factor(levels = c("log odds", "beta"))),
+    #   
+    #   tibble(lo = rlnorm(n = 1e3, mean = -1, sd = 1)) %>% 
+    #     mutate(b = plogis(lo)) %>% 
+    #     pivot_longer(everything(), names_to = "metric") %>% 
+    #     mutate(
+    #       family = 'Lognormal',
+    #       metric = ifelse(metric == "lo", "log odds", "beta") %>% 
+    #         factor(levels = c("log odds", "beta"))) 
+    # ) |>
+    #   ggplot(aes(x = value)) +
+    #   geom_histogram(boundary = 0, fill = "grey67") +
+    #   stat_pointinterval(.width = c(.5, .99)) +
+    #   scale_y_continuous(NULL, breaks = NULL) +
+    #   labs(#title = "Beta ANOVA",
+    #        x = expression(italic(p)(beta[0]))) +
+    #   facet_grid(family ~ metric, scales = "free_x", labeller = label_both)
+    # 
+    
+ 
+  # =======================
+  # Beta <- Gamma
+  # =======================   
+      
+      # :::::::::::::::::::
+      # Beta
+      # :::::::::::::::::::
+      # what we're aiming for
+      
+        crossing(mu = c(.2, .3, .5),
+                 phi = c(1, 5, 50, 75)) %>% 
+          expand(nesting(mu, phi),
+                 beta = seq(from = .001, to = .999, length.out = 300)) %>% 
+          mutate(d   = dbeta(beta, shape1 = mu * phi, shape2 = phi - (mu * phi)),
+                 mu  = str_c("mu==", mu),
+                 phi = str_c("phi==", phi)) %>% 
+          #mutate(phi = factor(phi, levels = str_c("phi==", c(0.1, 1, 10, 100)))) %>% 
+          
+          ggplot(aes(x = beta, y = d)) +
+          geom_area() +
+          scale_x_continuous(breaks = 0:2 / 2, labels = c("0", ".5", "1")) +
+          scale_y_continuous("density", breaks = NULL) +
+          ggtitle(expression("Beta given different combinations of "*mu*" and "*phi)) +
+          #coord_cartesian(ylim = c(0, 14)) +
+          facet_grid(mu ~ phi, labeller = label_parsed) +
+          theme(panel.grid = element_blank()) 
+    
+      
+      
+      get_prior(m00_dz3)
+      
+      get_prior(m1_dz3)  
+ 
+    # :::::::::::::::::::
+    # Gamma
+    # :::::::::::::::::::
+    # a phi of 25 - 75 looks pretty good
+    # Going w/ 12, 0.2
+    # useful: https://solomonkurz.netlify.app/blog/2023-05-14-causal-inference-with-gamma-regression-or-the-problem-is-with-the-link-function-not-the-likelihood/
+      
+      get_prior(m2_dz3)
+      
+      # ...
+      # gamma(0.01, 0.01)   phi                                  0         default
+      # ...
+      
+      prior(gamma(4, 0.1))) %>%  # Solomon's approach
+        parse_dist() %>% 
+       
+  
+      crossing(mu = c(0.01, 4, 8, 12),
+               alpha = c(0.01, 0.1, 0.2, 0.3, 0.5)) %>% 
+      expand(nesting(mu, alpha),
+             phi = seq(from = 1, to = 100, length.out = 300)) %>% 
+      mutate(d   = dgamma(phi, mu, alpha),
+             mu  = str_c("mu==", mu),
+             alpha = str_c("alpha==", alpha)) %>%  
+  
+  
+        ggplot(aes(x = phi, y = d)) +
+        geom_area() +
+        #scale_x_continuous(breaks = 0:2 / 2, labels = c("0", ".5", "1")) +
+        scale_y_continuous("density", breaks = NULL) +
+        #ggtitle(expression("Beta given different combinations of "*mu*" and "*phi)) +
+        #coord_cartesian(ylim = c(0, 14)) +
+        facet_grid(mu ~ alpha, labeller = label_parsed) +
+        theme(panel.grid = element_blank()) 
+
+
+        ggplot(aes(xdist = .dist_obj, y = prior)) + 
+        stat_halfeye(.width = c(.5, .99), p_limits = c(.0001, .9999)) +
+        scale_x_continuous(expression(italic(p)(phi)), breaks = 0:4 * 25) +
+        scale_y_discrete(NULL, expand = expansion(add = 0.1)) +
+        labs(title = "Beta ANOVA") +
+        coord_cartesian(xlim = c(0, 110))
+
+    crossing(mu = c(.2, .3, .5),
+             phi = c(1, 5, 50, 75)) %>% 
+      expand(nesting(mu, phi),
+             beta = seq(from = .001, to = .999, length.out = 300)) %>% 
+      mutate(d   = dbeta(beta, shape1 = mu * phi, shape2 = phi - (mu * phi)),
+             mu  = str_c("mu==", mu),
+             phi = str_c("phi==", phi)) %>% 
+      
+      
+      # :::::::::::::::::::
+      # LKJcorr()
+      # :::::::::::::::::::
+      # priors for multivariate normal used for the random effect covariance
+      
+# ############################
+# Appendix F. Main models (w/ regulating priors)
+# ############################ 
     
     
     
-    # --- dropping zone (a) & (b)
-    dz3 <- dz |> filter(!zone %in% c('a','f'))
+  # =======================
+  # Fits: w/ regularizing. priors
+  # ======================= 
+  # (final) Chain length
+  CL = 1e4
+      
+      m0_dz3_rp <- brm(
+                    data = dz3,
+                    family = Beta,
+                    # [m0_dz3_rp]: formula = meanNDVI ~ 0 + Intercept,
+                    formula = meanNDVI ~ 0 + Intercept,
+                    autocor = NULL,
+                    prior = c(prior(normal(-1, 0.5), class = b),
+                              prior(gamma(4, 0.1), class = phi)),
+                    cores = 4,
+                    iter = CL,
+                    warmup = CL/2,
+                    seed = 1973,
+                    file = "fits/dz3/m0_dz3_rp")
+      
+      # No Warnings
     
-    m3_dz3 <- brm(
+      m00_dz3_rp <- brm(
+                      data = dz3,
+                      family = Beta,
+                      formula = meanNDVI ~ 0 + Intercept  + (1 | site),
+                      autocor = NULL,
+                      prior = c(prior(normal(-1, 0.5), class = b), # I can't seem to have two class = sd ... why?
+                                #prior(normal(-1, 0.5), class = sd, coef = Intercept, group = site), 
+                                prior(gamma(4, 0.1), class = phi),
+                                prior(exponential(1), class = sd)),
+                      cores = 4,
+                      iter = CL,
+                      warmup = CL/2,
+                      seed = 1973,
+                      file = "fits/dz3/m00_dz3_rp")
+      
+      
+      # No Warnings
+      
+    m1_dz3_rp <- brm(
       data = dz3,
       family = Beta,
-      formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
-      # prior = prior(normal(0, 1), class = b) +
-      #   prior(gamma(4, 0.1), class = phi),
-      cores = 4, 
+      formula = meanNDVI ~ 0 + Intercept + yearS + (1 | site),
+      autocor = NULL,
+      prior = c(prior(normal(-1, 0.5), class = b), # I can't seem to have two class = sd ... why?
+                prior(normal(0, 0.01), class = b, coef = yearS),
+                prior(gamma(4, 0.1), class = phi),
+                prior(exponential(1), class = sd)),
+      cores = 4,
+      iter = CL,
+      warmup = CL/2,
       seed = 1973,
-      file = "fits/fit_m3_dz3"
-    )  
+      file = "fits/dz3/m1_dz3_rp"
+    )
+    # No Warnings
+    get_prior(m1_dz3_rp)
     
     
+    # adventures in co-variance !: https://bookdown.org/content/4857/adventures-in-covariance.html#varying-slopes-by-construction
+    # https://stats.stackexchange.com/questions/614812/can-random-slopes-also-be-included-as-fixed-effects
+    
+    CL = 1e4
+    m2_dz3_rp <- brm(
+      data = dz3,
+      family = Beta,
+      formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site),
+      autocor = NULL,
+      prior = c(prior(normal(-1, 0.5), class = b), # I can't seem to have two class = sd ... why?
+                prior(normal(0, 0.01), class = b, coef = yearS),
+                prior(gamma(4, 0.1), class = phi),
+                prior(exponential(1), class = sd),
+                prior(lkj(2), class = cor)),
+      cores = 4,
+      iter = CL,
+      warmup = CL/2,
+      seed = 1973,
+      file = "fits/dz3/m2_dz3_rp")
+    
+    # No Warnings
     
     
-    # ==========================
-    # Summaries
-    # ==========================       
+    CL = 1e4
+    m3_dz3_rp <- brm(
+      data = dz3,
+      family = Beta,
+      formula = meanNDVI ~ 0 + Intercept + zone + yearS + (yearS | site),
+      autocor = NULL,
+      prior = c(prior(normal(-1, 0.5), class = b), # I can't seem to have two class = sd ... why?
+                prior(normal(0, 0.01), class = b, coef = yearS),
+                prior(gamma(4, 0.1), class = phi),
+                prior(exponential(1), class = sd),
+                prior(lkj(2), class = cor)),
+      cores = 4,
+      iter = CL,
+      warmup = CL/2,
+      seed = 1973,
+      file = "fits/dz3/m3_dz3_rp")
     
-    print(me1)
+    # No Warnings
     
-    print(me3)
-    
-    
+      CL = 1e4
+      m4_dz3_rp <- brm(
+        data = dz3,
+        family = Beta,
+        formula = meanNDVI ~ 0 + Intercept + zone * yearS + (yearS | site),
+        autocor = NULL,
+        prior = c(prior(normal(-1, 0.5), class = b), # I can't seem to have two class = sd ... why?
+                  prior(normal(0, 0.01), class = b, coef = yearS),
+                  prior(gamma(4, 0.1), class = phi),
+                  prior(exponential(1), class = sd),
+                  prior(lkj(2), class = cor)),
+        cores = 4,
+        iter = CL,
+        warmup = CL/2,
+        seed = 1973,
+        file = "fits/dz3/m4_dz3_rp")
+      
+      # No Warnings
+      
+      get_variables(m4_dz3_rp)
+      
+      
+      CL = 1e4
+      m4b_dz3_rp <- brm(
+        data = dz3,
+        family = Beta,
+        formula = meanNDVI ~ 0 + Intercept + yearS:zone + (yearS | site),
+        autocor = NULL,
+        prior = c(prior(normal(-1, 0.5), class = b, coef = Intercept), # I can't seem to have two class = sd ... why?
+                  prior(normal(0, 0.01), class = b),
+                  prior(gamma(4, 0.1), class = phi),
+                  prior(exponential(1), class = sd),
+                  prior(lkj(2), class = cor)),
+        cores = 4,
+        iter = CL,
+        warmup = CL/2,
+        seed = 1973,
+        file = "fits/dz3/m4b_dz3_rp")
+      
+      
+  # =======================
+  # Diagnostics
+  # =======================
+      
     # :::::::::::::::::
-    # 	quick parameter plots 
-    # :::::::::::::::::  
-     
-    # --- zone x yearS  
-    m3_dz2_param_plot <- m3_dz2 |> mcmc_plot(variable = "b_y",
-                                       prob = 0.68,
-                                       prob_outer = 0.95,
-                                       regex = TRUE) +
-      geom_vline(xintercept = 0, linetype = 'dashed') +
-      #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
-      ggtitle("zone effects on slopes") +
-      theme(axis.text.y = element_text(hjust = 0),
-            plot.title = element_text(size = 11, face = "bold")) 
-    
-    
-    m3_dz3_param_plot <- m3_dz3 |> mcmc_plot(variable = "b_y",
-                                             prob = 0.68,
-                                             prob_outer = 0.95,
-                                             regex = TRUE) +
-      geom_vline(xintercept = 0, linetype = 'dashed') +
-      #scale_y_discrete(labels = rev(treat_labels), limits = rev) +
-      ggtitle("zone effects on slopes") +
-      theme(axis.text.y = element_text(hjust = 0),
-            plot.title = element_text(size = 11, face = "bold")) 
-    
-    
-    
-    ggsave(paste0(path,'figs/me3_Parameters_YearS_x_Zone.jpg'),me3_param_plot, width = 4, height = 3, dpi = 150)
-    
+    # Convergence
+    # :::::::::::::::::
+      
+      fit <- m4b_dz3_rp # m00_dz3_rp, m1_dz3_rp, m2_dz3_rp, m3_dz3_rp, m4_dz3_rp, m4b_dz3_rp
+      
+      # Visualize chains
+      plot(fit)
+      
+      # Visualize chains for site intercepts
+      # post_ranef <- posterior_samples(fit, add_chain = T) |>
+      #   select(-lp__, -iter, -contains("b_"), -contains("sd_"), -contains("Intercept_"))
+      # 
+      # mcmc_trace(post_ranef)
+      
+      # --- Rhat values
+      rhat_vals <- brms::rhat(fit)
+      bayesplot::mcmc_rhat_data(rhat_vals)
+      
+      bayesplot::mcmc_rhat(rhat_vals)
+      
+      # --- Effective sample ratio (effective sample size/chain length)   
+      neff_vals <- neff_ratio(fit)
+      bayesplot::mcmc_neff_data(neff_vals)
+      
+      # a useful heursitic is to worry about any Neff/N ratios < 0.1
+      # https://cran.r-project.org/web/packages/bayesplot/vignettes/visual-mcmc-diagnostics.html#effective-sample-size
+      bayesplot::mcmc_neff(neff_vals)  + theme_bw() 
+      
+      
+      # --- autocorrelation
+      # get_variables(fit)
+      # https://discourse.mc-stan.org/t/hierarchical-model-with-temporal-autocorrelation/17024/9
+      
+      mcmc_acf(fit, pars = 'b_yearS', type = "acf")
+      
+      
+      # --- pairs plot
+      mcmc_plot(fit, type = "pairs")
+      # :::::::::::::::::
+      # Fits
+      # :::::::::::::::::
+      
+      pp_check(fit) 
+      
+      pp_check(fit, type = "stat_2d") # not intuitive what I'm looking for here. The dot to be near the center?
+      preds <- df1_w_sO.s %>%
+        add_predicted_draws(fit)
+      
+      ggplot(preds) + 
+        stat_pointinterval(aes(x = .row, y = .prediction)) +
+        geom_point(aes(x = .row, y = Nfix), color = cbbPalette[7]) +
+        facet_grid(fixation_location ~ rsf, scales = 'free_x')  
+      
+      
+      
+      # =======================
+      # --- Model Comparison
+      # =======================
+        # See the following discussion on elpd_diff: https://discourse.mc-stan.org/t/loo-comparison-in-reference-to-standard-error/4009  
         
+        m00_dz3_rp  <- add_criterion(m00_dz3_rp, c("loo", "waic"))
+        # 4 (1.3%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+       
+        m1_dz3_rp   <- add_criterion(m1_dz3_rp, c("loo", "waic"))
+        # 4 (1.3%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        
+        m2_dz3_rp   <- add_criterion(m2_dz3_rp, c("loo", "waic"))
+        # 1: Found 3 observations with a pareto_k > 0.7 in model 'm2_dz3_rp'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        # 2: 7 (2.3%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        
+        m3_dz3_rp   <- add_criterion(m3_dz3_rp, c("loo", "waic"))
+        # 1: Found 2 observations with a pareto_k > 0.7 in model 'm3_dz3_rp'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        # 2: 7 (2.3%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        
+        m4_dz3_rp   <- add_criterion(m4_dz3_rp, c("loo", "waic"))
+        # 1: Found 2 observations with a pareto_k > 0.7 in model 'm4_dz3_rp'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        # 2: 7 (2.3%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        
+        m4b_dz3_rp   <- add_criterion(m4b_dz3_rp, c("loo", "waic"))
+        # 1: Found 3 observations with a pareto_k > 0.7 in model 'm4b_dz3_rp'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+        # 2: 7 (2.3%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
+        
+      
+        # All 5 models (M4 & M4b)
+        w_loo_rp <- loo_compare( m00_dz3_rp, m1_dz3_rp, m2_dz3_rp, m3_dz3_rp, m4_dz3_rp, m4b_dz3_rp, criterion = "loo") 
+        
+        # Excluding M4b for publication:
+        w_loo_rp_pub <- loo_compare( m00_dz3_rp, m1_dz3_rp, m2_dz3_rp, m3_dz3_rp, m4_dz3_rp, criterion = "loo") 
+        
+        
+        "In brms, elpd_loo represents the expected log pointwise predictive density, a measure of out-of-sample predictive accuracy, while looic (LOO information criterion) is simply -2 times elpd_loo, providing an information criterion for model comparison"
+        
+        # To see contrasts between M3, M4, (&M4b), & M2 more clearly
+        w_loo_rp[1:4, 1:2] %>% 
+          
+        # To ensure that there's no difference between M4 & M4b
+        w_loo_rp[, 1:2] %>% 
+          
+        # For publication
+        rownames(w_loo_rp_pub) <- c('M3', 'M4', 'M2', 'M1', 'M0')
+        m_dz3_elpd_diff_rp <- w_loo_rp_pub[, 1:2] %>% 
+                                data.frame() %>% 
+                                rownames_to_column("model") %>% 
+                                mutate(model = fct_reorder(model, elpd_diff, .desc = T)) %>% 
+                                
+                                ggplot(aes(x = elpd_diff, y = model, 
+                                           xmin = elpd_diff - se_diff, 
+                                           xmax = elpd_diff + se_diff)) +
+                                geom_pointrange(shape = 19) +
+                                ylab('Models') +
+                                xlab(bquote(Delta~ELPD)) +
+                                # labs(title = '',
+                                #      x = , y = 'Models') +
+                                theme(axis.title = element_text(size = 12),
+                                      axis.text.x = element_text(size = 10),
+                                      axis.text.y = element_text(size = 10, face = 'bold')
+                                ) 
+        
+        
+        ggsave(paste0(path,'figs/dz3_Models_Comps_DeltaELPD_sansTitle_rp.jpg'), m_dz3_elpd_diff_rp, width = 3, height = 3, dpi = 300)
+        
+        
+      # =======================
+      # --- Pareto K - Warnings
+      # =======================
+        
+      bad_pts_m2_rp <- loo::loo(m2_dz3_rp) |> 
+                        loo::pareto_k_ids(threshold = 0.7)
+        
+      bad_pts_m3_rp <- loo::loo(m3_dz3_rp) |> 
+          loo::pareto_k_ids(threshold = 0.7)
+        
+      bad_pts_m4_rp <- loo::loo(m4_dz3_rp) |> 
+        loo::pareto_k_ids(threshold = 0.7)
+      
+      
+      dz3[c(197, 271, 296),]
+      
+      
+      
+    # =======================
+    # Fits: w/ reg. priors (all dz3)
+    # =======================
+    
+      # :::::::::::::::::::::
+      # M00 vs M00_rp
+      # :::::::::::::::::::::
+    
+        # Impact on population intercept
+          bind_rows(
+            
+            as_draws_df(m00_dz3) |>
+              mutate(model = 'M00'),
+              
+            as_draws_df(m00_dz3_rp1) |>
+              mutate(model = 'M00_rp') 
+            
+          ) |>
+        
+          ggplot(aes(x = b_Intercept, fill = model)) +
+            geom_density(alpha = 0.5) +
+            scale_fill_manual(values = zcols[c(1,4)])
+        
+      # --- site-level intercept impacts
+    
+        bind_rows(
+          
+          m00_dz3 |> 
+            spread_draws(b_Intercept, r_site[site,]) |>
+            mutate(model = 'M00'),
+          
+          m00_dz3_rp1 |> 
+            spread_draws(b_Intercept, r_site[site,]) |>
+            mutate(model = 'M00_rp'),
+         
+        ) |>
+          # add the grand mean to the group-specific deviations
+        mutate(mu = b_Intercept + r_site) |>
+        ggplot(aes(x = mu, y = reorder(site, mu), fill = model)) +
+        geom_vline(xintercept = fixef(m00_dz3)[1, 1], color = "#000000", size = 1) +
+        geom_vline(xintercept = fixef(m00_dz3)[1, 3:4], color = "#000000", linetype = 2) +
+        stat_halfeye(.width = .5, size = 2/3, alpha = 0.25) +
+        scale_fill_manual(values = zcols) +
+        ylab("Site") +
+        xlab(bquote(mu)) +
+        theme(plot.title = element_text(size = 10, face = 'bold'),
+              axis.text.x = element_text(size = 9),
+              axis.text.y = element_text(size = 9)
+        ) 
+        
+      # :::::::::::::::::::::
+      # M2 vs M2_rp
+      # :::::::::::::::::::::
+        
+      
+        # --- mean slope & intercept
+        
+          bind_rows(
+            
+            as_draws_df(m2_dz3_rp) |>
+              mutate(model = 'M2'),
+            
+            as_draws_df(m00_dz3_rp1) |>
+              mutate(model = 'M2_rp') 
+            
+          ) |>
+          select(model, b_Intercept, b_yearS) |>
+          pivot_longer(-model, 
+                       names_to = "metric") |>
+          
+          ggplot(aes(x = value, fill = model)) +
+          geom_density(alpha = 0.5) +
+          scale_fill_manual(values = zcols[c(1,4)]) +
+          facet_grid(~metric, scales = 'free')
+          
+          
+          
+          
+          
+# ############################
+# Appendix G. McElreath ex 14.1.3
+# ############################ 
+# https://bookdown.org/content/4857/adventures-in-covariance.html
+          
+    # ==========================
+    # --- cafe visiting robots
+    # ==========================
+          
+      # ::::::::::::::::::::::::
+      # Simulate data
+      # ::::::::::::::::::::::::  
+          
+        # ---------------------
+        # correlations
+        # ---------------------  
+          
+          a       <-  3.5  # average morning wait time
+          b       <- -1    # average difference afternoon wait time
+          sigma_a <-  1    # std dev in intercepts
+          sigma_b <-  0.5  # std dev in slopes
+          rho     <- -.7   # correlation between intercepts and slopes
+                
+          # the next three lines of code simply combine the terms, above
+          mu     <- c(a, b)
+                
+          cov_ab <- sigma_a * sigma_b * rho
+          sigma  <- matrix(c(sigma_a^2, cov_ab, 
+                                   cov_ab, sigma_b^2), ncol = 2)
+                
+                    
+          set.seed(22)
+                
+          N_visits <- 10
+          afternoon <- rep(0:1, N_visits*N_cafes/2)
+          
+          sigmas <- c(sigma_a, sigma_b)          # standard deviations
+          rho    <- matrix(c(1, rho,             # correlation matrix
+                             rho, 1), nrow = 2)
+          
+          # now matrix multiply to get covariance matrix
+          sigma <- diag(sigmas) %*% rho %*% diag(sigmas)
+          
+          # how many cafes would you like?
+          N_cafes <- 20
+          
+          set.seed(5)  # used to replicate example
+          
+          vary_effects <- 
+            MASS::mvrnorm(N_cafes, mu, sigma) %>% 
+            data.frame() %>% 
+            set_names("a_cafe", "b_cafe")            
+       
+        # ---------------------
+        # data
+        # ---------------------    
+        
+        N_visits <- 10
+        sigma    <-  0.5  # std dev within cafes
+        
+        set.seed(22)  # used to replicate example
+        
+        d <-
+          vary_effects %>% 
+          mutate(cafe = 1:N_cafes) %>% 
+          expand_grid(visit = 1:N_visits) %>% 
+          mutate(afternoon = rep(0:1, times = n() / 2)) %>% 
+          mutate(mu = a_cafe + b_cafe * afternoon) %>% 
+          mutate(wait = rnorm(n = n(), mean = mu, sd = sigma)) %>% 
+          select(cafe, everything()) 
+        
+        
+      # ::::::::::::::::::::::::
+      # model
+      # ::::::::::::::::::::::::          
+      
+        b14.1 <- 
+          brm(data = d, 
+              family = gaussian,
+              wait ~ 1 + afternoon + (1 + afternoon | cafe),
+              prior = c(prior(normal(5, 2), class = Intercept),
+                        prior(normal(-1, 0.5), class = b),
+                        prior(exponential(1), class = sd),
+                        prior(exponential(1), class = sigma),
+                        prior(lkj(2), class = cor)),
+              iter = 2000, warmup = 1000, chains = 4, cores = 4,
+              seed = 867530,
+              file = "fits/demos/b14.01")
+        
+        get_prior(b14.1)
+        
+        m2_dz3_rp <- brm(
+          data = dz3,
+          family = Beta,
+          formula = meanNDVI ~ 0 + Intercept + yearS + (yearS | site),
+          autocor = NULL,
+          prior = c(prior(normal(-1, 0.5), class = b), 
+                    prior(normal(0, 0.01), class = b, coef = yearS),
+                    prior(gamma(4, 0.1), class = phi),
+                    prior(exponential(1), class = sd),
+                    prior(lkj(2), class = cor)),
+          cores = 4,
+          iter = CL,
+          warmup = CL/2,
+          seed = 1973,
+          file = "fits/dz3/m2_dz3_rp")
+        
+        get_prior(m2_dz3_rp)
