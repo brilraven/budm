@@ -1370,7 +1370,7 @@ WorkSpace = 'BUDM_Isl_NDVI_Models_4_22_25.RData'
       
       # To see contrasts between M3, M4, (&M4b), & M2 more clearly
       w_loo_rp[1:4, 1:2] %>% 
-        
+         
         # To ensure that there's no difference between M4 & M4b
         w_loo_rp[, 1:2] %>% 
         
