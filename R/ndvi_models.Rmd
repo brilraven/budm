@@ -1,34 +1,48 @@
 ---
 title: "Evaluating spatial and temporal trends in ecological indicators at dredge material placement sites"
-subtitle: 'Tier I. case study: Measuring regional changes in vegetation at historic
-  dredge material sites in the Lower Columbia River'
-author: "Bertrand Lemasson"
+subtitle: 'Regional changes in NDVI'
+author: "Bertrand Lemasson & Sean Carroll"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
-output: pdf_document
+output: 
+  pdf_document:
+    toc: true
+    toc_depth: 2
+    extra_dependencies: ["float"]
+    
 ---
- <!-- replace 'pdf_document' above with code below to generate the html version -->
- <!-- bookdown::html_document2: -->
- <!--    fontsize: 14pt -->
- <!--    fig_caption: yes -->
- <!--    toc: true -->
- <!--    toc_float: true -->
- <!--    toc_depth: 4 -->
+
+<!-- output:
+<!--    bookdown::html_document2: -->
+<!--     fontsize: 14pt  -->
+<!--     fig_caption: yes  -->
+<!--     toc: true  -->
+<!--     toc_float: true  -->
+<!--     toc_depth: 4 -->
+
+<!-- --- -->
 
 ___
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(
+library(knitr)
+library(formatR) 
+	
+
+opts_chunk$set(
 	warning = FALSE,
-	cache = TRUE)
+	cache = TRUE,
+	fig.pos = "H", out.extra = "")
+
+knitr::opts_chunk$set(tidy.opts = list(width.cutoff = 75), tidy = TRUE)
+
 ```
 
+\newpage
 
-
-Libraries & settings
+# Libraries & settings
 
 ```{r data, message=FALSE}
 library(rmarkdown)
-library(DT)
 library(tidyverse)
 library(brms)
 library(tidybayes)
@@ -59,29 +73,31 @@ path = paste0(getwd(),'/')
 
 ---
 
+
 # Vegetation data
 
 
 The amount of vegetation located at a site over time was estimated using archival satellite images to calculate the normalized density vegetation index (NDVI) measured across designated locations. Details are provided in [Littles et al.](). 
+
 ```{r ndvi data, message=FALSE}
 
-d_v <- read_tsv(paste0(path, '../data/ndvi/ndvi_time_x_HGzone_data.tsv')) |>
+d_v <- read_tsv(paste0(path, '../data/models/ndvi_time_x_HGzone_data.tsv')) |>
         select(zone, site, year, yearS, meanNDVI) |>
         rename(reach = zone) # hydrogeomorphic name changed to reach
 
+# d_v %>% head()
 
-datatable(d_v, rownames = FALSE, options = list(pageLength = 15), filter = 'top')
-
+knitr::kable(head(d_v)) 
 ```
 
 ## Preliminary view
 
-```{r ndvi-plot, fig.cap="Trends in NDVI over time across all sites.", out.width = '100%', message = FALSE}
+```{r ndvi-plot, fig.cap="Trends in NDVI over time across all sites.", out.width = '100%'}
 
 d_v |>
       ggplot(aes(yearS, meanNDVI, color = site)) +
       geom_point(color = cbbPalette[2]) +
-      geom_smooth(data = d_v, aes(x=yearS, y=meanNDVI), method = "lm", color = cbbPalette[10], se=FALSE) +
+      geom_smooth(data = d_v, aes(x=yearS, y=meanNDVI), method = "lm", formula = 'y ~ x', color = cbbPalette[10], se=FALSE) +
       facet_wrap(~site)
 ```
 
@@ -101,6 +117,7 @@ d_v |>
 
 ---
 
+\newpage
 # Initial models
 Models using default (uninformative) priors
 
@@ -219,15 +236,18 @@ m4_v0 <- brm(
     # 6 (2.0%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
       
     m2_v0  <- add_criterion(m2_v0, c("loo", "waic"))
-    # 1: Found 3 observations with a pareto_k > 0.7 in model 'm2_v0'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+    # 1: Found 3 observations with a pareto_k > 0.7 in model 'm2_v0'. We recommend to set 'moment_match = TRUE'
+    # in order to perform moment matching for problematic observations.  
     # 2: 8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
       
     m3_v0  <- add_criterion(m3_v0, c("loo", "waic"))
-    # 1: Found 1 observations with a pareto_k > 0.7 in model 'm3_v0'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+    # 1: Found 1 observations with a pareto_k > 0.7 in model 'm3_v0'. We recommend to set 'moment_match = TRUE' 
+    # in order to perform moment matching for problematic observations.  
     # 2:  8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
       
     m4_v0  <- add_criterion(m4_v0, c("loo", "waic"))
-    # 1: Found 3 observations with a pareto_k > 0.7 in model 'm3_v0'. We recommend to set 'moment_match = TRUE' in order to perform moment matching for problematic observations.  
+    # 1: Found 3 observations with a pareto_k > 0.7 in model 'm3_v0'. We recommend to set 'moment_match = TRUE' 
+    # in order to perform moment matching for problematic observations.  
     # 2:  8 (2.7%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
     
 ```
@@ -261,10 +281,12 @@ m4_v0 <- brm(
 
 ---
 
+\newpage
+
 #  Prior predictive simulations
 Reasoning behind priors is provided in the main text (for the ndvi data this basically reflects the range of values expected for these types of habitats and vegetation).
-Solomon Kurz's blog post on [Beta models](https://solomonkurz.netlify.app/blog/2023-06-25-causal-inference-with-beta-regression/) and his efforts to translate Richard McElreath's
-[Statistical Rethinking](https://bookdown.org/content/4857/) in brms were both very helpful resouces that I highly recommend for Bayesian newbies, like myself ;)
+Solomon Kurz's blog post on [Beta models](https://solomonkurz.netlify.app/blog/2023-06-25-causal-inference-with-beta-regression/), his efforts to translate Richard McElreath's
+[Statistical Rethinking](https://bookdown.org/content/4857/) in brms, and the Stan forums are all helpful resources.
 
 ## Intercepts
 ```{r pps-intercepts}
@@ -394,6 +416,8 @@ Solomon Kurz's blog post on [Beta models](https://solomonkurz.netlify.app/blog/2
 ```
 
 ---
+
+\newpage
 
 # Models with informed priors
 
@@ -558,7 +582,7 @@ Solomon Kurz's blog post on [Beta models](https://solomonkurz.netlify.app/blog/2
 ```
 
 #### Influential points
-Pareto smoothed importance sampling (PSIS) in models from both sections II. and IV. identified several points that were notably influencing the posterior. These influential data points were subsequently traced back to satellite images that contained large swathes of missing NDVI values created by cloud cover over a site on a given day. It seemed justifiable to remove these data points. The script below identifies these points.
+Pareto smoothed importance sampling (PSIS) in models above (with naive or informed priors) identified several points that were notably influencing the posterior. These influential data points were subsequently traced back to satellite images that contained large swathes of missing NDVI values created by cloud cover over a site on a given day. It seemed justifiable to remove these data points. The script below identifies these points.
 
 ```{r models_vr_inf-pts, fig.cap="Influential data points in the NDVI data. These points were identified by PSIS and subsequently removed."}
       # --- influential points
@@ -585,25 +609,22 @@ Pareto smoothed importance sampling (PSIS) in models from both sections II. and 
       
       
       # --- year trends
-      fitted(m2_vr, newdata = nd) |>
-        bind_cols(d_v) |>
+      d <- fitted(m2_vr, newdata = nd) %>%
+        bind_cols(d_v)
         
-        ggplot(aes(x = yearS, y = Estimate)) +
-        
-        geom_point(data = d_v, aes(yearS, meanNDVI), color = cbbPalette[2], alpha = 0.5) +
-        geom_point(data = d_v[inf_pts,], aes(yearS, meanNDVI), color = cbbPalette[6], shape = 1, size = 5, stroke = 1) +
-        geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5), fill = cbbPalette[10],
-                    linewidth = 0, alpha = 1/2) +
-        geom_line() +
-        facet_wrap(~site) +
-        coord_cartesian(ylim = c(0, 0.5)) +
-        xlab("Year (standardized)") +
-        ylab(bquote(bar(NDVI))) +
-        theme(legend.position = 'right',
-              axis.text.x = element_text(size = 12),
-              axis.text.y = element_text(size = 12)
-        ) 
-      
+        ggplot(d, aes(x = yearS, y = Estimate)) +
+          geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5), fill = cbbPalette[10],linewidth = 0, alpha = 1/2) +
+          geom_line() +
+          facet_wrap(~site) +
+          geom_point(data = d_v, aes(yearS, meanNDVI), color = cbbPalette[2], alpha = 0.5) +
+          geom_point(data = d_v[inf_pts,], aes(yearS, meanNDVI), color = cbbPalette[6], shape = 1, size = 5, stroke = 1) +
+          coord_cartesian(ylim = c(0, 0.5)) +
+          xlab("Year (standardized)") +
+          ylab("NDVI") +
+          theme(legend.position = 'right',
+                axis.text.x = element_text(size = 12),
+                axis.text.y = element_text(size = 12))
+
 ```
 ---
 
@@ -779,7 +800,8 @@ Models with informed priors and with spurious NDVI values removed.
       m4b_vr2  <- add_criterion(m4b_vr2, c("loo", "waic"))
       # 11 (3.7%) p_waic estimates greater than 0.4. We recommend trying loo instead.
       
-      # --- I can extract the slopes x reach from model m4b, which according to this is just as informative as m4 and is useful for plotting purposes
+      # --- I can extract the slopes x reach from model m4b, which according to this is just as informative as 
+      #m4 and is useful for plotting purposes
       # loo_compare(m0_vr2, m1_vr2, m2_vr2, m3_vr2, m4_vr2, m4b_vr2, criterion = "loo") 
       #          elpd_diff se_diff
       # m4b_vr2   0.0       0.0  
@@ -798,23 +820,21 @@ Models with informed priors and with spurious NDVI values removed.
 
 ```{r fig-m_vr2_loo, fig.cap="Model rankings by relative differences in expected log-point densities"}
       
-      m_vr2_loo[, 1:2] |>
-        data.frame() |>
-        rownames_to_column("model") |>
-        mutate(model = fct_reorder(model, elpd_diff, .desc = T)) |>
+      d <- m_vr2_loo[, 1:2] %>%
+        data.frame() %>%
+        rownames_to_column("model") %>%
+        mutate(model = fct_reorder(model, elpd_diff, .desc = T)) 
         
-        ggplot(aes(x = elpd_diff, y = model, 
-                   xmin = elpd_diff - se_diff, 
-                   xmax = elpd_diff + se_diff)) +
-        geom_pointrange(shape = 19) +
+        ggplot(d, aes(x = elpd_diff, y = model, 
+                     xmin = elpd_diff - se_diff, 
+                     xmax = elpd_diff + se_diff)) +
+         geom_pointrange(shape = 19) +
         ylab('Models') +
         xlab(bquote(Delta~ELPD)) +
-        # labs(title = '',
-        #      x = , y = 'Models') +
         theme(axis.title = element_text(size = 12),
               axis.text.x = element_text(size = 10),
               axis.text.y = element_text(size = 10, face = 'bold')
-        ) 
+        )
 ```
 
 ## Parameter summaries
@@ -856,11 +876,11 @@ Models with informed priors and with spurious NDVI values removed.
 
 ```{r, m2_vr2_params-slopes, warning=FALSE}
       
-      m2_vr2 |>
-        as_draws_df() |>
-        select(b_yearS) |>
+      d <- m2_vr2 %>%
+        as_draws_df() %>%
+        select(b_yearS) 
   
-        ggplot(aes(x = b_yearS)) +
+        ggplot(d, aes(x = b_yearS)) +
         stat_halfeye(.width = c(.68, .95)) +
         geom_vline(xintercept = 0, linetype = 2) +
         scale_fill_manual(values = cbbPalette[10]) +
@@ -878,32 +898,31 @@ Models with informed priors and with spurious NDVI values removed.
       
       # get_variables(m4b_vr2)
       
-      m4b_vr2 |>
-        as_draws_df() |>
-        select(starts_with("b_reach")) |>
-        rename(
-          B = `b_reachb:yearS`,
-          C = `b_reachc:yearS`,
-          D = `b_reachd:yearS`,
-          E = `b_reache:yearS`
-        ) |>
-        pivot_longer(everything(),
-                     names_to = 'reach',
-                     values_to = 'beta') |>
+      d <- m4b_vr2 %>%
+          as_draws_df() %>%
+          select(starts_with("b_reach")) %>%
+          rename(
+            B = `b_reachb:yearS`,
+            C = `b_reachc:yearS`,
+            D = `b_reachd:yearS`,
+            E = `b_reache:yearS`
+          ) |>
+          pivot_longer(everything(),
+                       names_to = 'reach',
+                       values_to = 'beta') 
   
-        ggplot(aes(x = beta, color = reach, fill = reach)) +
-        stat_halfeye(.width = c(.68, .95), alpha = 0.5) +
-        geom_vline(xintercept = 0, linetype = 2) +
-        # scale_fill_d3(alpha = 0.5) +
-        scale_color_manual(values = zcols) +
-        scale_fill_manual(values = zcols) +
-        xlab(bquote(Beta[3]~(yearS))) +
-        ylab('Density') +
-        theme(legend.position = 'none',
-              axis.title = element_text(size = 12),
-              axis.text.x = element_text(size = 10),
-              axis.text.y = element_text(size = 10, face = 'bold')
-        ) 
+        ggplot(d, aes(x = beta, color = reach, fill = reach)) +
+          stat_halfeye(.width = c(.68, .95), alpha = 0.5) +
+          geom_vline(xintercept = 0, linetype = 2) +
+          scale_color_manual(values = zcols) +
+          scale_fill_manual(values = zcols) +
+          xlab(bquote(Beta[3]~(yearS))) +
+          ylab('Density') +
+          theme(legend.position = 'none',
+                axis.title = element_text(size = 12),
+                axis.text.x = element_text(size = 10),
+                axis.text.y = element_text(size = 10, face = 'bold')
+          ) 
 ```
 
 ### Random effects: slope-intercept correlations
@@ -924,7 +943,7 @@ Models with informed priors and with spurious NDVI values removed.
         geom_point(size = 3, position = position_dodge2(width = -.1)) +
         geom_errorbar(aes(ymin = q5_yearS, ymax = q95_yearS), linewidth = 1) +
         geom_errorbarh(aes(xmin = q5_Intercept, xmax = q95_Intercept), linewidth = 1) +
-        geom_smooth(method = 'lm', linetype = 'dashed') +
+        geom_smooth(method = 'lm', formula = 'y ~ x', linetype = 'dashed') +
         scale_color_d3(palette = "category20", alpha = 0.75) +
         xlab('Intercepts') +
         ylab('Slopes') +
@@ -963,13 +982,13 @@ Models with informed priors and with spurious NDVI values removed.
 
 ```{r, m2_vr2_RE-ints, warning=FALSE}
 
-   m2_vr2 |>
-        spread_draws(b_Intercept, r_site[site,term]) |>
-        filter(term == 'Intercept') |>
+   d <- m2_vr2 %>%
+        spread_draws(b_Intercept, r_site[site,term]) %>%
+        filter(term == 'Intercept') %>%
         # add the grand mean to the group-specific deviations
-        mutate(mu = b_Intercept + r_site) |>
+        mutate(mu = b_Intercept + r_site) 
                                             
-        ggplot(aes(x = mu, y = reorder(site, mu))) +
+    ggplot(d, aes(x = mu, y = reorder(site, mu))) +
         stat_halfeye(.width = c(.68, .95)) +
         geom_vline(xintercept = fixef(m2_vr2)[1, 1], color = "#000000", size = 1) +
         geom_vline(xintercept = fixef(m2_vr2)[1, 3:4], color = "#000000", linetype = 2) +
@@ -1030,7 +1049,8 @@ Models with informed priors and with spurious NDVI values removed.
         facet_grid(~reach, space = 'free') +
         coord_cartesian(ylim = c(0, 0.5)) +
         xlab("Year (standardized)") +
-        ylab(bquote(bar(NDVI))) +
+        #ylab(bquote(bar(NDVI))) +
+        ylab("NDVI") +
         theme(legend.position = 'top',
               axis.title = element_text(size = 12),
               axis.text.x = element_text(size = 10),
