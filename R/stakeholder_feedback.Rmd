@@ -3,24 +3,23 @@ title: "Evaluating spatial and temporal trends in ecological indicators at dredg
 subtitle: 'Feedback from stakeholder workshops'
 author: "Bertrand Lemasson & Chanda Littles"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
-#output: html_notebook
-output:
-   bookdown::html_document2:
-    fontsize: 14pt
-    fig_caption: yes
-    toc: true
-    toc_float: true
-    toc_depth: 4
+output: pdf_document
 ---
-
+ <!-- replace 'pdf_document' above with code below to generate the html version -->
+ <!-- bookdown::html_document2: -->
+ <!--    fontsize: 14pt -->
+ <!--    fig_caption: yes -->
+ <!--    toc: true -->
+ <!--    toc_float: true -->
+ <!--    toc_depth: 4 -->
 
 
 ___
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
-  echo = FALSE,
-	warning = FALSE,
+  width.cutoff=60,
+  warning = FALSE,
 	cache = TRUE)
 ```
 
@@ -58,7 +57,7 @@ We initially met with several groups of stakeholders in which we introduced the 
 
 ```{r ecofunc, message=FALSE}
 
-  d_Fs <- read_tsv('../data/workshops/stakeholder_function_scores_Anon_6_17_25.tsv')
+  d_Fs <- read_tsv('../data/workshops/stakeholder_function_scores_Anon_6_23_25.tsv')
 
   
 datatable(d_Fs, rownames = FALSE, options = list(pageLength = 15), filter = 'top')
@@ -71,16 +70,16 @@ datatable(d_Fs, rownames = FALSE, options = list(pageLength = 15), filter = 'top
   # --- summarize & rank
 
   d_Fs.s <- d_Fs	%>%
-					         	group_by(ecofunction) %>%
+					         	group_by(Ecofunction) %>%
 					      		summarise(
-							      			total = sum(score, na.rm = TRUE),
-							           	mean = round(mean(score),1),
-							           	std = sd(score),
+							      			total = sum(Score),
+							           	mean = round(mean(Score),1),
+							           	std = sd(Score),
 							           	N = n(),
 							           	se = round(std/sqrt(n()),1)) %>%
 					          	arrange(-mean) %>%
-					          	mutate(ecofunction = fct_reorder(ecofunction, mean)) |>
-                      select(ecofunction, mean, se)
+					          	mutate(Ecofunction = fct_reorder(Ecofunction, mean)) |>
+                      select(Ecofunction, mean, se)
 
 
 # table format: knitr::kable(d_Fs.s)
@@ -89,7 +88,9 @@ datatable(d_Fs, rownames = FALSE, options = list(pageLength = 15), filter = 'top
 
 ```{r ecofunc-fig, fig.cap="Ecosystem function rankings"}
 
-       ggplot(d_Fs.s, aes(ecofunction, mean)) +
+      d_Fs.s %>%
+            
+        ggplot(aes(Ecofunction, mean)) +
                         geom_point(size = 2) +
                        	geom_linerange(aes(ymin = mean - se, ymax = mean + se)) +
                        	coord_flip() +
@@ -107,22 +108,22 @@ datatable(d_Fs, rownames = FALSE, options = list(pageLength = 15), filter = 'top
 ## Ecosystem function indicators
 
 ```{r indicators-data, message = FALSE}
-stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_Anon_6_17_25.tsv') %>%
+stakeholder_tbl <-read_tsv('../data/workshops/stakeholder_matrices_Anon_6_23_25.tsv') %>%
                               pivot_longer(
-                                        cols = "water quality":"invasive species",
-                                        names_to = "indicator",
-                                        values_to = "score") %>%
+                                        cols = "Water Quality":"Invasive Species",
+                                        names_to = "Indicator",
+                                        values_to = "Score") %>%
                               # --- abbreviate names (for plott9ng)
                         	     mutate(
-                        				    indicator = case_when(
-                                                    indicator == 'marsh vegetation distribution/ diversity/ invasives' ~ 'veg. community (A/D/N)',
-                                                    indicator == 'benthic infauna abundance/ diversity' ~ 'benthic community (A/D)',
-                                                    indicator == 'general habitat condition' ~ 'habitat condition',
-                                                    indicator == 'general community composition (edna)' ~ 'community composition',
-                                                    indicator == 'crab abundance/ diversity' ~ 'crab (A/D)',
-                                                    indicator == 'bivalve abundance/diversity' ~ 'bivalve (A/D)',
-                                                    indicator == 'matrix habitat evaluation (ceerp)' ~ 'ceerp matrix',
-                                                    .default = indicator))
+                        				    Indicator = case_when(
+                                                    Indicator == 'Marsh Vegetation Distribution/ Diversity/ Invasives' ~ 'Veg. Community (A/D/N)',
+                                                    Indicator == 'Benthic Infauna Abundance/ Diversity' ~ 'Benthic Community (A/D)',
+                                                    Indicator == 'General Habitat Condition' ~ 'Habitat Condition',
+                                                    Indicator == 'General Community Composition (eDNA)' ~ 'Community Composition',
+                                                    Indicator == 'Crab Abundance/ Diversity' ~ 'Crab (A/D)',
+                                                    Indicator == 'Bivalve Abundance/Diversity' ~ 'Bivalve (A/D)',
+                                                    # Removed indicator == 'Matrix Habitat Evaluation (CEERP)' ~ 'ceerp matrix',
+                                                    .default = Indicator))
 
 
 datatable(stakeholder_tbl, rownames = FALSE, options = list(pageLength = 15), filter = 'top')
@@ -134,73 +135,75 @@ datatable(stakeholder_tbl, rownames = FALSE, options = list(pageLength = 15), fi
 
 # --- rank across all functions
 stakeholder_tbl.s <- stakeholder_tbl %>%
-        			   									group_by(indicator) %>%
+        			   									group_by(Indicator) %>%
         			                  	summarise(
-        			                  				total = sum(score, na.rm = TRUE),
-        			                        	mean = mean(score),
-        			                         	std = sd(score),
+        			                  				total = sum(Score),
+        			                        	mean = mean(Score),
+        			                         	std = sd(Score),
         			                        	N = n(),
         			                         	se = std/sqrt(n())) %>%
         			                  	arrange(-mean) %>%
         			                  	mutate(
-        			                  		indicator = fct_reorder(indicator, mean),
-        			                   		group = 'all functions')
+        			                  		Indicator = fct_reorder(Indicator, mean),
+        			                   		Group = 'All Functions')
+
 
 # --- rank across the top 5 functions
-Top5Funcs <- d_Fs.s$ecofunction[1:5]
+Top5Funcs <- d_Fs.s$Ecofunction[1:5]
 
-stakeholder_tbl_Top5.s <- stakeholder_tbl %>%
-          												filter(ecofunction %in% Top5Funcs) %>%
-          												group_by(indicator) %>%
+  		# --- summarize 
+  		stakeholder_tbl_Top5.s <- stakeholder_tbl %>%
+          												filter(Ecofunction %in% Top5Funcs) %>%
+          												group_by(Indicator) %>%
                                		summarise(
-                               						total = sum(score, na.rm = TRUE),
-                                         	mean = mean(score),
-                                        	std = sd(score),
+                               						total = sum(Score),
+                                         	mean = mean(Score),
+                                        	std = sd(Score),
                                          	N = n(),
                                         	se = std/sqrt(n())) %>%
                                 	arrange(-mean) %>%
                                  	mutate(
-                                 			indicator = fct_reorder(indicator, mean),
-                                     	group = 'top 5 functions')
+                                 			Indicator = fct_reorder(Indicator, mean),
+                                     	Group = 'Top 5 Functions')
 
 ```
 
 ## Indicators ranked
 
-```{r indicators-ranked, fig.cap='...'}
+```{r indicators-ranked, fig.cap='Rankings of the ecosystem functions indicator metrics'}
 
-bind_rows(stakeholder_tbl.s, stakeholder_tbl_Top5.s) |>
-                          ggplot(aes(indicator, mean, color = group)) +
-                            geom_point(size = 2, position = position_dodge(width = 0.9)) +
-                            geom_linerange(aes(ymin = mean - se, ymax = mean + se), position = position_dodge(width = 0.9)) +
-                            scale_color_manual(values = cbbPalette[c(2,7)], name = ' ') +
-                            coord_flip(ylim = c(0,3)) +
-                            xlab("Indicators") +
-                            ylab("Score") +
-                            theme(
-                                legend.position = 'top',
-                                axis.text = element_text(size = 11, face = 'bold'),
-                                axis.title = element_text(size = 12, face = 'bold'))
+ bind_rows(stakeholder_tbl.s, stakeholder_tbl_Top5.s) |>
+                                            ggplot(aes(Indicator, mean, color = Group)) +
+                                              geom_point(size = 2, position = position_dodge(width = 0.9)) +
+                                              geom_linerange(aes(ymin = mean - se, ymax = mean + se), position = position_dodge(width = 0.9)) +
+                                              scale_color_manual(values = cbbPalette[c(2,8)], name = ' ') +
+                                              coord_flip(ylim = c(0,3)) +
+                                              xlab("Indicators") +
+                                              ylab("Score") +
+                                              theme(
+                                                  legend.position = 'top',
+                                                  axis.text = element_text(size = 11, face = 'bold'),
+                                                  axis.title = element_text(size = 12, face = 'bold'))
 
 ```
 
 ## Indicator values for leading ecosystem functions
-```{r indicator-boxplots, fig.cap= ' ...', out.width="100%"}
+```{r indicator-boxplots, fig.cap= 'Indicator scores for highly ranked ecological functions', out.width="100%"}
 
   stakeholder_tbl |>
-              filter(ecofunction %in% Top5Funcs) |>
+                                        filter(Ecofunction %in% Top5Funcs) |>
                                         
-            ggplot(aes(indicator, score, fill = ecofunction)) +
-              geom_boxplot() +
-              scale_fill_manual(values = cbbPalette[c(1,4,8,10,12)], name = 'Functions') +
-              facet_wrap(~indicator, scales="free_x",axes="all",axis.labels="all_y") +
-              xlab('Indicators') +
-              ylab('Score') +
-              theme(
-                  legend.position = 'top',
-                  legend.title = element_text(size = 11, face = 'bold'),
-                  axis.text.y = element_text(size = 7),
-                  axis.title = element_text(size = 11, face = 'bold'),
-                  strip.text = element_text(size = 8, , face = 'bold'), 
-                  axis.text.x = element_blank())
+                                        ggplot(aes(Indicator, Score, fill = Ecofunction)) +
+                                        geom_boxplot() +
+                                        scale_fill_manual(values = cbbPalette[c(1,4,8,10,12)], name = 'Functions') +
+                                        facet_wrap(~Indicator, scales="free_x",axes="all",axis.labels="all_y") +
+                                        xlab('Indicators') +
+                                        ylab('Score') +
+                                        theme(
+                                          legend.position = 'top',
+                                          legend.title = element_text(size = 11, face = 'bold'),
+                                          axis.text.y = element_text(size = 7),
+                                          axis.title = element_text(size = 11, face = 'bold'),
+                                          strip.text = element_text(size = 8, , face = 'bold'), 
+                                          axis.text.x = element_blank())
 ```

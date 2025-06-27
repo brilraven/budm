@@ -4,14 +4,15 @@ subtitle: 'Tier I. case study: Measuring regional changes in vegetation at histo
   dredge material sites in the Lower Columbia River'
 author: "Bertrand Lemasson"
 date: '`r format(Sys.Date(), "%B %d, %Y")`'
-output:
-   bookdown::html_document2:
-    fontsize: 14pt
-    fig_caption: yes
-    toc: true
-    toc_float: true
-    toc_depth: 4
+output: pdf_document
 ---
+ <!-- replace 'pdf_document' above with code below to generate the html version -->
+ <!-- bookdown::html_document2: -->
+ <!--    fontsize: 14pt -->
+ <!--    fig_caption: yes -->
+ <!--    toc: true -->
+ <!--    toc_float: true -->
+ <!--    toc_depth: 4 -->
 
 ___
 
@@ -80,7 +81,7 @@ datatable(d_v, rownames = FALSE, options = list(pageLength = 15), filter = 'top'
 d_v |>
       ggplot(aes(yearS, meanNDVI, color = site)) +
       geom_point(color = cbbPalette[2]) +
-      geom_smooth(data = d_v, aes(x=yearS, y=meanNDVI), method = "lm", color = cbbPalette[10], linetype = 'dashed', se=FALSE) +
+      geom_smooth(data = d_v, aes(x=yearS, y=meanNDVI), method = "lm", color = cbbPalette[10], se=FALSE) +
       facet_wrap(~site)
 ```
 
