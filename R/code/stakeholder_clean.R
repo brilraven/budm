@@ -18,7 +18,7 @@ cbbPalette <- c("#cccccc", "#000000", "#F0E442", "#E69F00", "#D55E00", "#a50f15"
 
 path = paste0(getwd(),'/')
 
-WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
+WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
 
 
 # load(paste0(path,WorkSpace))  
@@ -28,7 +28,6 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
 
 
 # ############################
-# Appendices
 # Appendix A. Function rankings
 # Appendix B. EMPA matrix import
 # Appendix C. NA vs. Zero
@@ -38,32 +37,33 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
 
 
 #	############################
-# I.	Summaries
+# Summaries
 # ############################
-   
+# The summary sections rely on the datasets created in appendices A & B.
+
   
   # =======================
   # Function scores
   # ======================= 
 
   	# Labelled version for in-house review/checking
-  	d_Fs <- read_tsv('../data/workshops/stakeholder_function_scores_6_17_25.tsv')
+  	#d_Fs <- read_tsv('../data/workshops/stakeholder_function_scores_6_17_25.tsv')
 
     # Anonymous version for public release
-    d_FsA <- read_tsv('../data/workshops/stakeholder_function_scores_Anon_6_17_25.tsv')
+    d_FsA <- read_tsv('../data/workshops/stakeholder_function_scores_Anon_6_23_25.tsv')
 
-  	d_Fs.s <- d_Fs	%>%
-					         	group_by(ecofunction) %>%
+  	d_Fs.s <- d_FsA	%>%
+					         	group_by(Ecofunction) %>%
 					      		summarise(
-							      			total = sum(score, na.rm = TRUE),
-							           	mean = mean(score),
-							           	std = sd(score),
+							      			total = sum(Score),
+							           	mean = mean(Score),
+							           	std = sd(Score),
 							           	N = n(),
 							           	se = std/sqrt(n())) %>%
 					          	arrange(-mean) %>%
-					          	mutate(ecofunction = fct_reorder(ecofunction, mean)) 
+					          	mutate(Ecofunction = fct_reorder(Ecofunction, mean)) 
       
-    EF_Ranks.s_plot <- ggplot(d_Fs.s, aes(ecofunction, mean)) +
+    EF_Ranks.s_plot <- ggplot(d_Fs.s, aes(Ecofunction, mean)) +
                         geom_point(size = 2) +
                        	geom_linerange(aes(ymin = mean - se, ymax = mean + se)) +
                        	coord_flip() +
@@ -74,71 +74,71 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
                          	axis.text = element_text(size = 10, face = 'bold'),
                          	axis.title = element_text(size = 11, face = 'bold'))
 
-    ggsave(paste0('./figs/FuncRanks_x_Stakeholders.tiff'), EF_Ranks.s_plot, width = 4, height = 5, dpi = 300)
+    ggsave(paste0('./figs/final/stakeholder/FuncRanks_x_Stakeholders.tiff'), EF_Ranks.s_plot, width = 4, height = 5, dpi = 300)
       
   # =======================
   # Indicator scores x EFs
   # ======================= 
 
   # Labelled version for in-house review/checking
-  stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_6_17_25.tsv') %>%
+  # stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_6_17_25.tsv') %>%
 
   # Anonymous version for public release
-  stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_Anon_6_17_25.tsv') %>%
+  stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_Anon_6_23_25.tsv') %>%
                               pivot_longer(
-                                        cols = "water quality":"invasive species",
-                                        names_to = "indicator",
-                                        values_to = "score") %>%
+                                        cols = "Water Quality":"Invasive Species",
+                                        names_to = "Indicator",
+                                        values_to = "Score") %>%
                               # --- abbreviate names (for plott9ng)
                         	     mutate(
-                        				    indicator = case_when(
-                                                    indicator == 'marsh vegetation distribution/ diversity/ invasives' ~ 'veg. community (A/D/N)',
-                                                    indicator == 'benthic infauna abundance/ diversity' ~ 'benthic community (A/D)',
-                                                    indicator == 'general habitat condition' ~ 'habitat condition',
-                                                    indicator == 'general community composition (edna)' ~ 'community composition',
-                                                    indicator == 'crab abundance/ diversity' ~ 'crab (A/D)',
-                                                    indicator == 'bivalve abundance/diversity' ~ 'bivalve (A/D)',
-                                                    indicator == 'matrix habitat evaluation (ceerp)' ~ 'ceerp matrix',
-                                                    .default = indicator))
+                        				    Indicator = case_when(
+                                                    Indicator == 'Marsh Vegetation Distribution/ Diversity/ Invasives' ~ 'Veg. Community (A/D/N)',
+                                                    Indicator == 'Benthic Infauna Abundance/ Diversity' ~ 'Benthic Community (A/D)',
+                                                    Indicator == 'General Habitat Condition' ~ 'Habitat Condition',
+                                                    Indicator == 'General Community Composition (eDNA)' ~ 'Community Composition',
+                                                    Indicator == 'Crab Abundance/ Diversity' ~ 'Crab (A/D)',
+                                                    Indicator == 'Bivalve Abundance/Diversity' ~ 'Bivalve (A/D)',
+                                                    # Removed indicator == 'Matrix Habitat Evaluation (CEERP)' ~ 'ceerp matrix',
+                                                    .default = Indicator))
   	#	:::::::::::::::::::::
   	#	Summarize: across all indicators
   	#	:::::::::::::::::::::
   	  
   		# --- summarize 
       stakeholder_tbl.s <- stakeholder_tbl %>%
-        			   									group_by(indicator) %>%
+        			   									group_by(Indicator) %>%
         			                  	summarise(
-        			                  				total = sum(score, na.rm = TRUE),
-        			                        	mean = mean(score),
-        			                         	std = sd(score),
+        			                  				total = sum(Score),
+        			                        	mean = mean(Score),
+        			                         	std = sd(Score),
         			                        	N = n(),
         			                         	se = std/sqrt(n())) %>%
         			                  	arrange(-mean) %>%
         			                  	mutate(
-        			                  		indicator = fct_reorder(indicator, mean),
-        			                   		group = 'all functions')
+        			                  		Indicator = fct_reorder(Indicator, mean),
+        			                   		Group = 'All Functions')
 
 
 		#	:::::::::::::::::::::
   	#	Across top 5 functions
   	#	:::::::::::::::::::::
   		
-  		Top5Funcs <- d_Fs.s$ecofunction[1:5]
+  		Top5Funcs <- d_Fs.s$Ecofunction[1:5]
 
   		# --- summarize 
   		stakeholder_tbl_Top5.s <- stakeholder_tbl %>%
-          												filter(ecofunction %in% Top5Funcs) %>%
-          												group_by(indicator) %>%
+          												filter(Ecofunction %in% Top5Funcs) %>%
+          												group_by(Indicator) %>%
                                		summarise(
-                               						total = sum(score, na.rm = TRUE),
-                                         	mean = mean(score),
-                                        	std = sd(score),
+                               						total = sum(Score),
+                                         	mean = mean(Score),
+                                        	std = sd(Score),
                                          	N = n(),
                                         	se = std/sqrt(n())) %>%
                                 	arrange(-mean) %>%
                                  	mutate(
-                                 			indicator = fct_reorder(indicator, mean),
-                                     	group = 'top 5 functions')
+                                 			Indicator = fct_reorder(Indicator, mean),
+                                     	Group = 'Top 5 Functions')
 
      #	:::::::::::::::::::::
   		#	Together
@@ -146,10 +146,10 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
 
   		
       IndicatorRanks_All_vs_Top5_plot <- bind_rows(stakeholder_tbl.s, stakeholder_tbl_Top5.s) |>
-                                            ggplot(aes(indicator, mean, color = group)) +
+                                            ggplot(aes(Indicator, mean, color = Group)) +
                                               geom_point(size = 2, position = position_dodge(width = 0.9)) +
                                               geom_linerange(aes(ymin = mean - se, ymax = mean + se), position = position_dodge(width = 0.9)) +
-                                              scale_color_manual(values = cbbPalette[c(2,7)], name = ' ') +
+                                              scale_color_manual(values = cbbPalette[c(2,8)], name = ' ') +
                                               coord_flip(ylim = c(0,3)) +
                                               xlab("Indicators") +
                                               ylab("Score") +
@@ -158,7 +158,7 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
                                                   axis.text = element_text(size = 11, face = 'bold'),
                                                   axis.title = element_text(size = 12, face = 'bold'))
 
-      ggsave(paste0('./figs/workshops/IndicatorRanks_All_vs_Top5_plot.tiff'), IndicatorRanks_All_vs_Top5_plot, width = 5.5, height = 5, dpi = 300)
+      ggsave(paste0('./figs/final/stakeholder/IndicatorRanks_All_vs_Top5_plot.tiff'), IndicatorRanks_All_vs_Top5_plot, width = 5.5, height = 5, dpi = 300)
   
 
 
@@ -168,12 +168,12 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
 
   	# figure is finished in inkscape to hide x-axis titles
       fig4_Top5_indicator_Boxplots <- stakeholder_tbl |>
-                                        filter(ecofunction %in% Top5Funcs) |>
+                                        filter(Ecofunction %in% Top5Funcs) |>
                                         
-                                        ggplot(aes(indicator, score, fill = ecofunction)) +
+                                        ggplot(aes(Indicator, Score, fill = Ecofunction)) +
                                         geom_boxplot() +
                                         scale_fill_manual(values = cbbPalette[c(1,4,8,10,12)], name = 'Functions') +
-                                        facet_wrap(~indicator, scales="free_x",axes="all",axis.labels="all_y") +
+                                        facet_wrap(~Indicator, scales="free_x",axes="all",axis.labels="all_y") +
                                         xlab('Indicators') +
                                         ylab('Score') +
                                         theme(
@@ -184,83 +184,23 @@ WorkSpace = 'BUDM_FunctionIndicatorWorkshop2025_6_17_25.RData'
                                           strip.text = element_text(size = 8, , face = 'bold'), 
                                           axis.text.x = element_blank())
 
-      ggsave(paste0('./figs/workshops/fig4_Top5_indicator_Boxplots_6_17_25.tiff'), fig4_Top5_indicator_Boxplots, width = 9, height = 7, dpi = 300)
+      ggsave(paste0('./figs/final/stakeholder/fig4_Top5_indicator_Boxplots_6_23_25.tiff'), fig4_Top5_indicator_Boxplots, width = 9, height = 7, dpi = 300)
       
   		
-  	#	:::::::::::::::::::::
-  	# Chanda's work
-  	#	:::::::::::::::::::::
-
-  	empa_cl <- read_csv('../data/workshops/BUDM_5-indicators_wideA2.csv') %>%
-  							rename_all(tolower) %>%
-  							rename(
-  								group = 'organization',
-  								ecofunction = 'function',
-  								indicators = indicator) %>%
-  							mutate(
-  								indicators = tolower(indicators))
-
-
-  		# ------------------
-  		# Troubleshoot misalignment
-  		# ------------------
-  		
-  		d_empa %>% pull(group) %>% unique()
-  		"DNR"   "WDFW"  "NOAA"  "CREST" "BPA"   "USGS"  "ODFW"  "TEP"   "LCEP"
-
-  		empa_cl %>% pull(group) %>% unique()
-  		"FED-1" "STA-2" "CO"    "FED-3" "STA-1" "STA-3" "FED-2"
-
-
-  		x <- d_empa_o %>% pull(indicators) %>% unique()
-
-
-  		y <- empa_cl %>% pull(indicators) %>% unique()
-
-  		setdiff(x,y)
-
-
-
-  		# --- See App. 
-	#library(ggplot2)
-	#library(ggtext)
-	#library(dplyr)
-
-
-	#--load data with indicators for the 5 top functions (updated function/indicator names on 02MAY2025)--
-	budm_ind<-read.csv("BUDM_5-indicators_wideA2.csv", header = TRUE) #-file w/ anonymous organizations
-	budm_ind<-as.data.frame(budm_ind)
-	#--convert character vectors to factors
-	budm_ind[sapply(budm_ind, is.character)] <- lapply(budm_ind[sapply(budm_ind, is.character)], 
-	                                       as.factor)
-
-	#--list the priority functions--
-	levels(budm_ind$Function)
-	# "Nekton_habitat"            "Nursery_habitat"           "Protected_species_support"
-	# "SLR_amelioration"          "Support_vascular_plants"
-
-
-	ind_plot <- ggplot(budm_ind, aes(x=Indicator, y=Score, fill=Function)) + 
-	  geom_boxplot() +
-	  facet_wrap(~Indicator, scales="free_x",axes="all",axis.labels="all_y")
-
-	ind_plot2 <- ind_plot + theme( axis.title.x=element_blank(), axis.text.x=element_blank(),axis.ticks.x = element_blank() )
-
-	tiff("LittlesEtAl_Figure4_functions-indicators.tif", units="in", width=7, height=4.375, res=400)
-	#--insert ggplot code--
-	ind_plot2 + theme(strip.text = element_text(size = 6))
-	dev.off()
-
-
-
 # ############################
 # Appendix A. Function rankings
 # ############################
 
-# Stakeholders added functions independently, which required some grouping afterwards.
-# The final set of Ecosystem Funtions (EFs) included:
+# Stakeholders added functions independently, which resulted in too many differences across the matrices to batch import.
+# Each stakeholder's matrix has to be read in manually, checked againsts the master list (of ecofunctions), and modified 
+# accordingly. 
 
-Fmaster <- c(
+  # ==========================
+  # Define master eco-function list
+  # ==========================   
+  # The final set of Ecosystem Funtions (EFs) included:
+
+  Fmaster <- c(
             "bird habitat",
             "carbon sequestration",
             "lamprey habitat",
@@ -286,24 +226,27 @@ length(Fmaster)
     'recreation opportunities' ->  'recreation'
     'stability/ longevity/ erosion of site' -> 'stability'
 
-
-# The following were removed:
-    'shoreline stabilization' - Seen as redundant w/ sediment retention. Both serve to stabilize an area or physical feature.
-                                If a stakeholder, like WDNR, included more than one category of stabilization in their EFs, and
-                                there were redundancies in the indicator columns, we kept the highest scores. For example, with WNDR
-                                sediment retention had 5 indicators and shoreline stabilization had 2, both of which were also indicators
-                                for sediment retention. In this case sediment retention was renamed 'stability' and we simply removed
-                                the shoreline stabilization, since it did not rely on novel indicators and their values were ranked lower than
-                                those for sediment retention. 
-
-## Read in the EF rankings from each stakeholder matrix. Compare the EFs to the master list to determine what EFs are missing.
-  EF -  Indicator cells that were left blank were assigned a value of zero
-        This decision is debatable - what would happen if we assigned NAs instead?
+    # ==========================
+    # Eco-function notes
+    # ==========================   
+    
+      # ::::::::::::::::::::::::
+      # Removed
+      # ::::::::::::::::::::::::
+    
+    
+        # 'shoreline stabilization' - Seen as redundant w/ sediment retention. Both serve to stabilize an area or physical feature.
+        #                             If a stakeholder, like WDNR, included more than one category of stabilization in their EFs, and
+        #                             there were redundancies in the indicator columns, we kept the highest scores. For example, with WNDR
+        #                             sediment retention had 5 indicators and shoreline stabilization had 2, both of which were also indicators
+        #                             for sediment retention. In this case sediment retention was renamed 'stability' and we simply removed
+        #                             the shoreline stabilization, since it did not rely on novel indicators and their values were ranked lower than
+        #                             those for sediment retention. 
 
   # ==========================
   # M1: WDNR
   # ==========================
-    
+  # was previously referred to as DNR, but changed to WDNR (Washington Dept. of Nat. Res.)
 
     # ::::::::::::::::::::::::
     # Import/Modify
@@ -314,7 +257,7 @@ length(Fmaster)
               replace(is.na(.), 0) %>%
               rename(score = '...1',
                      ecofunction = '...2') %>%
-              mutate(group = 'DNR',
+              mutate(group = 'WDNR',
                      ecofunction = tolower(ecofunction)) %>%
               mutate(
                 ecofunction = case_when(
@@ -342,7 +285,7 @@ length(Fmaster)
     
       dFuncs <- Fr1 %>%
                 filter(ecofunction != 'shoreline stabilization') %>%  # --- remove flagged ecofunctions 
-                add_row(group = 'DNR', ecofunction = 'lamprey habitat') %>% # --- add missing ecofunctions 
+                add_row(group = 'WDNR', ecofunction = 'lamprey habitat') %>% # --- add missing ecofunctions 
                 replace(is.na(.), 0)
           
     # ==========================
@@ -595,7 +538,6 @@ length(Fmaster)
           dFuncs <- bind_rows(
             dFuncs,
             Fr7 %>%
-              #add_row(group = 'ODFW', ecofunction = c('lamprey habitat', "stability")) %>% # --- add missing ecofunctions 
               add_row(group = 'ODFW', ecofunction = c('lamprey habitat','stability')) %>%
               replace(is.na(.), 0))
           
@@ -645,6 +587,7 @@ length(Fmaster)
     # ==========================
     # M9: LCEP
     # ==========================
+          
       # ::::::::::::::::::::::::
       # Import/Modify
       # ::::::::::::::::::::::::  
@@ -696,7 +639,7 @@ length(Fmaster)
     
         # table(dFuncs$group)
         
-        # BPA CREST   DNR  LCEP  NOAA  ODFW   TEP  USGS  WDFW 
+        # BPA CREST   WDNR  LCEP  NOAA  ODFW   TEP  USGS  WDFW 
         #  15    15    15    15    15    15    15    15    15 
         
         # table(dFuncs[,c('group','ecofunction')]) # balanced
@@ -711,30 +654,41 @@ length(Fmaster)
     # Export
     # ::::::::::::::::::::::::
 
-
       # ----------------------
-      # Anonymize
+      # Editor request
       # ----------------------
+          
+          
+      # ----------------------
+      # Anonymize (& address reviewer request)
+      # ----------------------
+      # Editors wanted us to capitalize slr in 'slr amelioration' ecofunction. If we capitalize this, shouldn't we capitalize the other
       dFuncs %>% 
+            rename_all(stringr::str_to_title) %>%
               mutate(
-                  group = case_when(
-                              group == 'DNR' ~ 'A',
-                              group == 'WDFW' ~ 'B',
-                              group == 'NOAA' ~ 'C',
-                              group == 'CREST' ~ 'D',
-                              group == 'BPA' ~ 'E',
-                              group == 'USGS' ~ 'F',
-                              group == 'ODFW' ~ 'G',
-                              group == 'TEP' ~ 'H',
-                              group == 'LCEP' ~ 'I')) %>%
-              write_tsv('../data/workshops/stakeholder_function_scores_Anon_6_17_25.tsv')
+                  Ecofunction = str_to_title(Ecofunction),
+                  Ecofunction = case_when(
+                                    Ecofunction == 'Slr Amelioration'~'SLR Amelioration',
+                                    .default = Ecofunction),
+                  Group = case_when(
+                              Group == 'WDNR' ~ 'A',
+                              Group == 'WDFW' ~ 'B',
+                              Group == 'NOAA' ~ 'C',
+                              Group == 'CREST' ~ 'D',
+                              Group == 'BPA' ~ 'E',
+                              Group == 'USGS' ~ 'F',
+                              Group == 'ODFW' ~ 'G',
+                              Group == 'TEP' ~ 'H',
+                              Group == 'LCEP' ~ 'I')) %>%
+                 
+              write_tsv('../data/workshops/stakeholder_function_scores_Anon_6_23_25.tsv')
                   
 # ############################
 # Appendix B. EMPA matrix import
 # ############################
 
   # ---Matrices:
-  # 1. DNR 
+  # 1. WDNR 
   # 2. WDFW 
   # 3. NOAA  (updated)
   # 4. CREST 
@@ -744,6 +698,10 @@ length(Fmaster)
   # 8. TEP
   # 9. LCEP (updated)
 
+  # ==========================
+  # Define master indiciator list
+  # ==========================  
+          
   # --- Final Indicators
   Imaster <- c(
               'benthic infauna abundance/ diversity',
@@ -764,69 +722,47 @@ length(Fmaster)
               'water nutrient concentration',                       
               'water quality')
 
-  # The following indicators were renamed:
-  'general community composition (edna)' -> 'community composition' 
-  'soil depth (e.g., a-horizon)' -> 'soil depth'
-  'proximity to public access' -> 'public access' (measured in as a unit of distance)
-  'inundation extent & duration' -> 'inundation' 
-  'bivalve abundance/diversity' -> 'benthic infauna abundance/ diversity' = ,
-  'near public access' ->  'public access'
-  'invasive species - green crab' -> 'invasive species'
-  'eelgrass distribution' -> 'sav/macroalgae distribution' = ,
-  'tidal exchange and dynamics' -> 'mouth dynamics'
-
-
-  # The following were removed:
-  'soil depth',
-  'wave action', 
-  'matrix habitat evaluation (ceerp)',    
-  'hyporheic exchange'
-
-
-  # Changes/Questions:
-  # --- Function/Indicators
-  #     - 'sediment retention' & shoreline stabilization are both included as separate functions.
-  #       Sediment retention seems like sediment accretion rate, which is an indicator. Chanda and I 
-  #       felt that both metrics could be combined under 'stability', which leaves us with picking 
-  #       which should be included in the ranking. We opted to simply keep tht top one, sediment retention,
-  #       rename it to stability, and drop shoreline stabilization.
-  # 
-  #     
-    
-
-  
-
-
   # ==========================
-  # --- Matrix 0: Reference 
-  # ==========================
-  # This is the master template based on what we decided to retain as functions/indicators
-  #
-
-  
-  m0 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_TEMPLATE.xlsx', sheet = 'Final matrix', skip =2) %>%
-          rename(ecofunction = 'Final matrix') %>%
-          rename_all(tolower) %>%
-          mutate(
-            group = 'TEMPLATE',
-            ecofunction = tolower(ecofunction)) %>%
-          relocate(group)
+  # Indicator notes
+  # ==========================   
           
+    # ::::::::::::::::::::::::
+    # Renamed
+    # ::::::::::::::::::::::::
+          
+    # The following indicators were renamed:
+      # 'general community composition (edna)' -> 'community composition' 
+      # 'soil depth (e.g., a-horizon)' -> 'soil depth'
+      # 'proximity to public access' -> 'public access' (measured in as a unit of distance)
+      # 'inundation extent & duration' -> 'inundation' 
+      # 'bivalve abundance/diversity' -> 'benthic infauna abundance/ diversity' = ,
+      # 'near public access' ->  'public access'
+      # 'invasive species - green crab' -> 'invasive species'
+      # 'eelgrass distribution' -> 'sav/macroalgae distribution' = ,
+      # 'tidal exchange and dynamics' -> 'mouth dynamics'
 
-  # check master EFs and indicators
-  
-  Fmaster_check <- m0 %>% pull(ecofunction) %>% unique() %>% sort()
-  
-  setdiff(Fmaster, Fmaster_check)
-  setdiff(Fmaster_check, Fmaster)
 
-  # --- Indicators
-  Imaster_check <- colnames(m0)[3:ncol(m0)]
+    # ::::::::::::::::::::::::
+    # Removed
+    # ::::::::::::::::::::::::
+      
+      # The following were removed:
+      # 'soil depth',
+      # 'wave action', 
+      # 'matrix habitat evaluation (ceerp)',    
+      # 'hyporheic exchange'
 
-  setdiff(Imaster, Imaster_check)
-  setdiff(Imaster_check, Imaster)
-
-  
+    # ::::::::::::::::::::::::
+    # ?
+    # ::::::::::::::::::::::::
+      # Changes/Questions:
+      # --- Function/Indicators
+      #     - 'sediment retention' & shoreline stabilization are both included as separate functions.
+      #       Sediment retention seems like sediment accretion rate, which is an indicator. Chanda and I 
+      #       felt that both metrics could be combined under 'stability', which leaves us with picking 
+      #       which should be included in the ranking. We opted to simply keep tht top one, sediment retention,
+      #       rename it to stability, and drop shoreline stabilization.
+    
   # ==========================
   # --- Matrix 1: WDNR feedback
   # ==========================
@@ -838,7 +774,7 @@ length(Fmaster)
     m1 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_JHuinker_WDNR.xlsx', sheet = 'MASTER_MATRIX', range = "C2:T17") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             replace(is.na(.), 0) %>% # note - using (.) fails based on the preceding pipe used. (magrittr, %>%, vs. base, %>%). See https://stackoverflow.com/questions/75982543/r-object-not-found-error-when-replacing-all-nas-in-a-dataframe-with-zero
-            mutate(group = 'DNR',
+            mutate(group = 'WDNR',
                    ecofunction = tolower(ecofunction)) %>%
             rename_all(tolower) %>%
             rename(
@@ -895,7 +831,7 @@ length(Fmaster)
               
               filter(ecofunction != 'shoreline stabilization') %>%  # --- remove flagged ecofunctions 
               
-              add_row(group = 'DNR', ecofunction = 'lamprey habitat') %>% # --- add missing ecofunctions 
+              add_row(group = 'WDNR', ecofunction = 'lamprey habitat') %>% # --- add missing ecofunctions 
             
               replace(is.na(.), 0)
           
@@ -909,7 +845,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::
         
-    m2 <- read_xlsx(paste0(path, '../data/workshops/BUDM-functional-assessment-matrix_LBrown_WDFW.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:U18") %>%
+      m2 <- read_xlsx(paste0(path, '../data/workshops/BUDM-functional-assessment-matrix_LBrown_WDFW.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:U18") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             slice(-1) %>%  # remove time frame
             mutate_at(2:19, ~ as.numeric(.)) %>%
@@ -1044,8 +980,6 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::
         
-        
-        
     m4 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_CREST.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P14") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             slice(-1) %>%
@@ -1111,7 +1045,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::    
        
-    m5 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_BPA_AWhiting.xlsx', sheet = 'MASTER_MATRIX', range = "C2:Q16") %>%
+      m5 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_BPA_AWhiting.xlsx', sheet = 'MASTER_MATRIX', range = "C2:Q16") %>%
             slice(-1) %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             mutate(across(`Water quality`:'BioMass accumulation', ~as.numeric(.))) %>%
@@ -1389,7 +1323,7 @@ length(Fmaster)
             
             replace(is.na(.), 0))
         
-   # ==========================
+  # ==========================
   # --- Matrix 9: Lower Columbia Estuary Partnership (LCEP)
   # ==========================
     
@@ -1463,9 +1397,9 @@ length(Fmaster)
     # ::::::::::::::::::::::::
     
     table(mm[,'group'])
-      group
-      BPA CREST   DNR  LCEP  NOAA  ODFW   TEP  USGS  WDFW 
-       15    15    15    15    15    15    15    15    15 
+      # group
+      # BPA CREST   WDNR  LCEP  NOAA  ODFW   TEP  USGS  WDFW 
+      #  15    15    15    15    15    15    15    15    15 
 
     f <- mm %>% pull(ecofunction) %>% unique()
     setdiff(f, Fmaster)
@@ -1481,23 +1415,29 @@ length(Fmaster)
     # ::::::::::::::::::::::::
 
     stakeholder_matrices <- mm
-
+    
       # ----------------------
       # Anonymize
       # ----------------------
       stakeholder_matrices %>% 
+                        rename_all(stringr::str_to_title) %>%
+                        rename('SAV/Macroalgae Distribution' = 'Sav/Macroalgae Distribution') %>%
                         mutate(
-                            group = case_when(
-                                        group == 'DNR' ~ 'A',
-                                        group == 'WDFW' ~ 'B',
-                                        group == 'NOAA' ~ 'C',
-                                        group == 'CREST' ~ 'D',
-                                        group == 'BPA' ~ 'E',
-                                        group == 'USGS' ~ 'F',
-                                        group == 'ODFW' ~ 'G',
-                                        group == 'TEP' ~ 'H',
-                                        group == 'LCEP' ~ 'I')) %>%
-                        write_tsv('../data/workshops/stakeholder_matrices_Anon_6_17_25.tsv')
+                            Ecofunction = stringr::str_to_title(Ecofunction),
+                            Ecofunction = case_when(
+                                            Ecofunction == 'Slr Amelioration'~'SLR Amelioration',
+                                            .default = Ecofunction),
+                            Group = case_when(
+                                        Group == 'WDNR' ~ 'A',
+                                        Group == 'WDFW' ~ 'B',
+                                        Group == 'NOAA' ~ 'C',
+                                        Group == 'CREST' ~ 'D',
+                                        Group == 'BPA' ~ 'E',
+                                        Group == 'USGS' ~ 'F',
+                                        Group == 'ODFW' ~ 'G',
+                                        Group == 'TEP' ~ 'H',
+                                        Group == 'LCEP' ~ 'I')) %>%
+                        write_tsv('../data/workshops/stakeholder_matrices_Anon_6_23_25.tsv')
 
     
     write_tsv(stakeholder_matrices, '../data/workshops/stakeholder_matrices_6_17_25.tsv')
@@ -1506,6 +1446,15 @@ length(Fmaster)
 # ############################
 # Appendix C. NA vs. Zero
 # ############################
+# Stakeholders often only populated cells that were pertinent to them, leaving many blank. How should we treat these empty cells?
+# Should they be populated with zeroes or NAs. Zeros will down-weigh scores within eco-function:indicator groupings, while
+# NA's will simply be dropped and may have unintended consequences.
+    
+#   Here I compared both approaches and settled on using zeros over NAs. The problem with using NAs is that rare functions or 
+#   indicators that are scored highly end up doing better than more common metrics that have better than average scores. A good 
+#   example in this case study was the lamprey habitat EF, which only one group selected but gave it a score of 5. When summarizing
+#   across all EFs, the lamprey habitat becomes the best indicator when filling blank cells w/ NAs because it has a perfect score. 
+    
 
   d_Fs.s
     # A tibble: 15 × 6
@@ -1558,70 +1507,6 @@ length(Fmaster)
   13 nutrient cycling             11  2.75  1.26      9  0.419
   14 shellfish support            16  2.67  1.37      9  0.455
   15 wildlife support              8  2.67  1.53      9  0.509
-
-
-
-
-# ############################
-# Appendix D. Troubleshooting
-# ############################
-
-
-
-	#	==========================
-	# Identify renames
-	#	==========================
-
-	# --- matrix 1 (DNR)
-	rename(
-              'soil depth' = 'soil depth (e.g., a-horizon)',
-              'biomass' = 'biomass accumumation',
-              'public access (distance)' = 'proximity to public access',
-              'sev' = 'inundation extent & duration')
-
-	# --- matrix 2 (WDFW)
-	rename(
-          "wave energy" = "wave action",
-          "public access (distance)" = "proximity to public access/boat launches",
-          'sev' = 'area of year round inundation',
-      ) 
-
-
-
-  d_Fs_CL <- read_xlsx('../data/workshops/BUDM_functions_summary_CL.xlsx', sheet = 'functions_scores_comparison') %>%
-              select(group, ecofunction, score)
-
-  Top5Funcs
-  
-  
-  d_Fs  %>%
-   # d_Fs_CL %>% 
-   filter(ecofunction %in% Top5Funcs & !group %in% c('ODFW','TEP')) %>%
-   #group_by(ecofunction) %>%
-   summarise(
-    total = sum(score, na.rm = TRUE),
-    mean = mean(score),
-    std = sd(score),
-    N = n(),
-    se = std/sqrt(n())) 
-  
-  # --- Bertrand's
-  total  mean   std     N    se
-  <dbl> <dbl> <dbl> <int> <dbl>
-   1   122  3.49  1.72    35 0.291
-  
-  # --- Chanda's
-  # A tibble: 1 × 5
-  total  mean   std     N    se
-  <dbl> <dbl> <dbl> <int> <dbl>
-   1    92  3.07  1.89    30 0.346
-  
-  # contrast values w/ those in the spreadsheet Chanda shared, tab: functions_scores_LCRvOTHER
-  
-  d_Fs %>%
-       filter(group == 'NOAA' & ecofunction %in% Top5Funcs)
-
-
 
 
 
