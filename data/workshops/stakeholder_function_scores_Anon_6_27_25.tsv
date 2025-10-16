@@ -1,0 +1,136 @@
+Group	Ecofunction	Score
+A	Nekton Habitat	0
+A	Primary Production	0
+A	Secondary Production	2
+A	Protected Species Support	5
+A	Nutrient Cycling	0
+A	SLR Amelioration	4
+A	Bird Habitat	4
+A	Shellfish Support	4
+A	Nursery Habitat	5
+A	Support Vascular Plants	3
+A	Wildlife Support	0
+A	Carbon Sequestration	2
+A	Stability	4
+A	Recreation	3
+A	Lamprey Habitat	0
+B	Nekton Habitat	1
+B	Primary Production	0
+B	Secondary Production	0
+B	Protected Species Support	5
+B	Nutrient Cycling	0
+B	SLR Amelioration	5
+B	Bird Habitat	0
+B	Shellfish Support	0
+B	Nursery Habitat	0
+B	Support Vascular Plants	0
+B	Wildlife Support	0
+B	Recreation	2
+B	Stability	4
+B	Lamprey Habitat	5
+B	Carbon Sequestration	0
+C	Nekton Habitat	4
+C	Primary Production	4
+C	Secondary Production	4
+C	Protected Species Support	5
+C	Nutrient Cycling	3
+C	SLR Amelioration	3
+C	Bird Habitat	3
+C	Shellfish Support	1
+C	Nursery Habitat	5
+C	Support Vascular Plants	4
+C	Wildlife Support	3
+C	Carbon Sequestration	0
+C	Lamprey Habitat	0
+C	Recreation	0
+C	Stability	0
+D	Nekton Habitat	5
+D	Primary Production	5
+D	Secondary Production	4
+D	Protected Species Support	4
+D	Nutrient Cycling	4
+D	SLR Amelioration	3
+D	Bird Habitat	0
+D	Shellfish Support	0
+D	Nursery Habitat	5
+D	Support Vascular Plants	5
+D	Wildlife Support	4
+D	Carbon Sequestration	0
+D	Lamprey Habitat	0
+D	Recreation	0
+D	Stability	0
+E	Nekton Habitat	0
+E	Primary Production	0
+E	Secondary Production	5
+E	Protected Species Support	5
+E	Nutrient Cycling	0
+E	SLR Amelioration	4
+E	Bird Habitat	0
+E	Shellfish Support	0
+E	Nursery Habitat	0
+E	Support Vascular Plants	3
+E	Wildlife Support	0
+E	Carbon Sequestration	4
+E	Stability	3
+E	Lamprey Habitat	0
+E	Recreation	0
+F	Nekton Habitat	5
+F	Primary Production	5
+F	Secondary Production	0
+F	Protected Species Support	4
+F	Nutrient Cycling	0
+F	SLR Amelioration	4
+F	Bird Habitat	0
+F	Shellfish Support	3
+F	Nursery Habitat	5
+F	Support Vascular Plants	3
+F	Wildlife Support	0
+F	Stability	4
+F	Carbon Sequestration	0
+F	Lamprey Habitat	0
+F	Recreation	0
+G	Nekton Habitat	2
+G	Primary Production	0
+G	Secondary Production	0
+G	Protected Species Support	5
+G	Nutrient Cycling	0
+G	SLR Amelioration	4
+G	Bird Habitat	0
+G	Shellfish Support	4
+G	Nursery Habitat	4
+G	Support Vascular Plants	2
+G	Wildlife Support	0
+G	Recreation	4
+G	Carbon Sequestration	3
+G	Lamprey Habitat	0
+G	Stability	0
+H	Nekton Habitat	2
+H	Primary Production	4
+H	Secondary Production	1
+H	Protected Species Support	1
+H	Nutrient Cycling	3
+H	SLR Amelioration	4
+H	Bird Habitat	2
+H	Shellfish Support	3
+H	Nursery Habitat	1
+H	Support Vascular Plants	4
+H	Wildlife Support	1
+H	Carbon Sequestration	0
+H	Lamprey Habitat	0
+H	Recreation	0
+H	Stability	0
+I	Nekton Habitat	3
+I	Primary Production	3
+I	Secondary Production	2
+I	Protected Species Support	4
+I	Nutrient Cycling	1
+I	SLR Amelioration	5
+I	Bird Habitat	2
+I	Shellfish Support	1
+I	Nursery Habitat	3
+I	Support Vascular Plants	3
+I	Wildlife Support	0
+I	Carbon Sequestration	0
+I	Lamprey Habitat	0
+I	Recreation	0
+I	Stability	0

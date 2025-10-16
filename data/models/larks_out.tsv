@@ -1,0 +1,181 @@
+zone	site	year	yearS	counts
+b	Rice	2004	0	8
+b	Rice	2005	1	10
+b	Rice	2006	2	9
+b	Rice	2008	4	6
+b	Rice	2010	6	6
+b	Rice	2011	7	22
+b	Rice	2012	8	14
+b	Rice	2013	9	23
+b	Rice	2014	10	18
+b	Rice	2015	11	14
+b	Rice	2016	12	20
+b	Rice	2017	13	14
+b	Rice	2018	14	17
+b	Rice	2019	15	31
+b	Rice	2020	16	31
+b	Rice	2021	17	38
+b	Rice	2022	18	44
+b	Rice	2023	19	34
+b	Miller	2004	0	3
+b	Miller	2005	1	6
+b	Miller	2006	2	6
+b	Miller	2008	4	6
+b	Miller	2010	6	3
+b	Miller	2011	7	4
+b	Miller	2012	8	2
+b	Miller	2013	9	5
+b	Miller	2014	10	8
+b	Miller	2015	11	12
+b	Miller	2016	12	8
+b	Miller	2017	13	7
+b	Miller	2018	14	10
+b	Miller	2019	15	9
+b	Miller	2020	16	10
+b	Miller	2021	17	7
+b	Miller	2022	18	3
+b	Miller	2023	19	3
+b	Pillar	2004	0	6
+b	Pillar	2005	1	10
+b	Pillar	2006	2	6
+b	Pillar	2008	4	3
+b	Pillar	2010	6	3
+b	Pillar	2011	7	4
+b	Pillar	2012	8	3
+b	Pillar	2013	9	2
+b	Pillar	2014	10	4
+b	Pillar	2015	11	2
+b	Pillar	2016	12	3
+b	Pillar	2017	13	3
+b	Pillar	2018	14	2
+b	Pillar	2019	15	3
+b	Pillar	2020	16	3
+b	Pillar	2021	17	3
+b	Pillar	2022	18	3
+b	Pillar	2023	19	2
+b	Welch	2004	0	NA
+b	Welch	2005	1	NA
+b	Welch	2006	2	NA
+b	Welch	2008	4	NA
+b	Welch	2010	6	1
+b	Welch	2011	7	0
+b	Welch	2012	8	0
+b	Welch	2013	9	0
+b	Welch	2014	10	NA
+b	Welch	2015	11	NA
+b	Welch	2016	12	NA
+b	Welch	2017	13	NA
+b	Welch	2018	14	1
+b	Welch	2019	15	3
+b	Welch	2020	16	NA
+b	Welch	2021	17	0
+b	Welch	2022	18	NA
+b	Welch	2023	19	NA
+b	Tenasillahe	2004	0	0
+b	Tenasillahe	2005	1	1
+b	Tenasillahe	2006	2	2
+b	Tenasillahe	2008	4	1
+b	Tenasillahe	2010	6	2
+b	Tenasillahe	2011	7	2
+b	Tenasillahe	2012	8	2
+b	Tenasillahe	2013	9	NA
+b	Tenasillahe	2014	10	1
+b	Tenasillahe	2015	11	2
+b	Tenasillahe	2016	12	2
+b	Tenasillahe	2017	13	1
+b	Tenasillahe	2018	14	1
+b	Tenasillahe	2019	15	3
+b	Tenasillahe	2020	16	2
+b	Tenasillahe	2021	17	3
+b	Tenasillahe	2022	18	1
+b	Tenasillahe	2023	19	1
+c	Browns Island	2004	0	8
+c	Browns Island	2005	1	13
+c	Browns Island	2006	2	13
+c	Browns Island	2008	4	9
+c	Browns Island	2010	6	15
+c	Browns Island	2011	7	14
+c	Browns Island	2012	8	18
+c	Browns Island	2013	9	23
+c	Browns Island	2014	10	21
+c	Browns Island	2015	11	17
+c	Browns Island	2016	12	17
+c	Browns Island	2017	13	11
+c	Browns Island	2018	14	15
+c	Browns Island	2019	15	13
+c	Browns Island	2020	16	19
+c	Browns Island	2021	17	19
+c	Browns Island	2022	18	19
+c	Browns Island	2023	19	11
+c	Crims	2004	0	NA
+c	Crims	2005	1	1
+c	Crims	2006	2	0
+c	Crims	2008	4	1
+c	Crims	2010	6	0
+c	Crims	2011	7	7
+c	Crims	2012	8	4
+c	Crims	2013	9	2
+c	Crims	2014	10	5
+c	Crims	2015	11	6
+c	Crims	2016	12	5
+c	Crims	2017	13	3
+c	Crims	2018	14	4
+c	Crims	2019	15	3
+c	Crims	2020	16	6
+c	Crims	2021	17	5
+c	Crims	2022	18	4
+c	Crims	2023	19	4
+d	Howard	2004	0	NA
+d	Howard	2005	1	NA
+d	Howard	2006	2	NA
+d	Howard	2008	4	NA
+d	Howard	2010	6	NA
+d	Howard	2011	7	NA
+d	Howard	2012	8	NA
+d	Howard	2013	9	NA
+d	Howard	2014	10	NA
+d	Howard	2015	11	NA
+d	Howard	2016	12	4
+d	Howard	2017	13	8
+d	Howard	2018	14	7
+d	Howard	2019	15	5
+d	Howard	2020	16	8
+d	Howard	2021	17	6
+d	Howard	2022	18	3
+d	Howard	2023	19	8
+e	Deer Island	2004	0	NA
+e	Deer Island	2005	1	NA
+e	Deer Island	2006	2	NA
+e	Deer Island	2008	4	NA
+e	Deer Island	2010	6	NA
+e	Deer Island	2011	7	NA
+e	Deer Island	2012	8	NA
+e	Deer Island	2013	9	NA
+e	Deer Island	2014	10	1
+e	Deer Island	2015	11	NA
+e	Deer Island	2016	12	NA
+e	Deer Island	2017	13	1
+e	Deer Island	2018	14	3
+e	Deer Island	2019	15	4
+e	Deer Island	2020	16	5
+e	Deer Island	2021	17	4
+e	Deer Island	2022	18	2
+e	Deer Island	2023	19	1
+e	Sand Island	2004	0	NA
+e	Sand Island	2005	1	NA
+e	Sand Island	2006	2	NA
+e	Sand Island	2008	4	NA
+e	Sand Island	2010	6	NA
+e	Sand Island	2011	7	NA
+e	Sand Island	2012	8	NA
+e	Sand Island	2013	9	NA
+e	Sand Island	2014	10	2
+e	Sand Island	2015	11	2
+e	Sand Island	2016	12	1
+e	Sand Island	2017	13	2
+e	Sand Island	2018	14	1
+e	Sand Island	2019	15	2
+e	Sand Island	2020	16	5
+e	Sand Island	2021	17	5
+e	Sand Island	2022	18	4
+e	Sand Island	2023	19	3
