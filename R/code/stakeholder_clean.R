@@ -15,11 +15,15 @@ cbbPalette <- c("#cccccc", "#000000", "#F0E442", "#E69F00", "#D55E00", "#a50f15"
 # path/workspace
 # ###############################
 
+#setwd("C:/Users/g2pmecjl/OneDrive - US Army Corps of Engineers/Desktop/RSM_BUDM - working docs/FY24 Phase 3 - BUDM Stakeholders/Stakeholder Matrices")
+
 
 path = paste0(getwd(),'/')
 
-WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
-
+data_in = paste0(path,'../data/workshops/empa_feedback/')
+data_out = paste0(path,'../data/workshops/')
+# 
+# WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_27_25.RData'
 
 # load(paste0(path,WorkSpace))  
 
@@ -50,7 +54,7 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
   	#d_Fs <- read_tsv('../data/workshops/stakeholder_function_scores_6_17_25.tsv')
 
     # Anonymous version for public release
-    d_FsA <- read_tsv('../data/workshops/stakeholder_function_scores_Anon_6_23_25.tsv')
+    d_FsA <- read_tsv(paste0(data_out,'stakeholder_function_scores_Anon_6_27_25.tsv'))
 
   	d_Fs.s <- d_FsA	%>%
 					         	group_by(Ecofunction) %>%
@@ -70,11 +74,11 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
           	            xlab("Functions") +
                    			ylab('Score') +
                        	theme(
-                       		plot.title = element_text(size = 12, face = 'bold'),
-                         	axis.text = element_text(size = 10, face = 'bold'),
-                         	axis.title = element_text(size = 11, face = 'bold'))
+                       		plot.title = element_text(size = 11, face = 'bold'),
+                       		axis.title = element_text(size = 9, face = 'bold'),
+                         	axis.text = element_text(size = 8, face = 'bold'))
 
-    ggsave(paste0('./figs/final/stakeholder/FuncRanks_x_Stakeholders.tiff'), EF_Ranks.s_plot, width = 4, height = 5, dpi = 300)
+    ggsave('./figs/final/stakeholder/FuncRanks_x_Stakeholders.tiff', EF_Ranks.s_plot, width = 4, height = 5, dpi = 300)
       
   # =======================
   # Indicator scores x EFs
@@ -84,9 +88,9 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
   # stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_6_17_25.tsv') %>%
 
   # Anonymous version for public release
-  stakeholder_tbl <- read_tsv('../data/workshops/stakeholder_matrices_Anon_6_23_25.tsv') %>%
+  stakeholder_tbl <- read_tsv(paste0(data_out,'stakeholder_matrices_Anon_6_27_25.tsv')) %>%
                               pivot_longer(
-                                        cols = "Water Quality":"Invasive Species",
+                                        cols = "Water Quality":"Wave Action",
                                         names_to = "Indicator",
                                         values_to = "Score") %>%
                               # --- abbreviate names (for plott9ng)
@@ -97,6 +101,7 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
                                                     Indicator == 'General Habitat Condition' ~ 'Habitat Condition',
                                                     Indicator == 'General Community Composition (eDNA)' ~ 'Community Composition',
                                                     Indicator == 'Crab Abundance/ Diversity' ~ 'Crab (A/D)',
+                                                    Indicator == 'Fish Abundance/ Diversity' ~ 'Fish (A/D)',
                                                     Indicator == 'Bivalve Abundance/Diversity' ~ 'Bivalve (A/D)',
                                                     # Removed indicator == 'Matrix Habitat Evaluation (CEERP)' ~ 'ceerp matrix',
                                                     .default = Indicator))
@@ -154,11 +159,12 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
                                               xlab("Indicators") +
                                               ylab("Score") +
                                               theme(
-                                                  legend.position = 'top',
-                                                  axis.text = element_text(size = 11, face = 'bold'),
-                                                  axis.title = element_text(size = 12, face = 'bold'))
+                                                    legend.position = 'top',
+                                                    plot.title = element_text(size = 11, face = 'bold'),
+                                                    axis.title = element_text(size = 9, face = 'bold'),
+                                                    axis.text = element_text(size = 8, face = 'bold'))
 
-      ggsave(paste0('./figs/final/stakeholder/IndicatorRanks_All_vs_Top5_plot.tiff'), IndicatorRanks_All_vs_Top5_plot, width = 5.5, height = 5, dpi = 300)
+      ggsave('./figs/final/stakeholder/IndicatorRanks_All_vs_Top5_plot.tiff', IndicatorRanks_All_vs_Top5_plot, width = 5.5, height = 5.5, dpi = 300)
   
 
 
@@ -184,7 +190,7 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
                                           strip.text = element_text(size = 8, , face = 'bold'), 
                                           axis.text.x = element_blank())
 
-      ggsave(paste0('./figs/final/stakeholder/fig4_Top5_indicator_Boxplots_6_23_25.tiff'), fig4_Top5_indicator_Boxplots, width = 9, height = 7, dpi = 300)
+      ggsave('./figs/final/stakeholder/fig4_Top5_indicator_Boxplots_6_27_25.tiff', fig4_Top5_indicator_Boxplots, width = 9, height = 7, dpi = 300)
       
   		
 # ############################
@@ -198,7 +204,7 @@ WorkSpace = 'workspaces/BUDM_FunctionIndicatorWorkshop2025_6_23_25.RData'
   # ==========================
   # Define master eco-function list
   # ==========================   
-  # The final set of Ecosystem Funtions (EFs) included:
+  # The final set of Ecosystem Functions (EFs) included:
 
   Fmaster <- c(
             "bird habitat",
@@ -247,11 +253,11 @@ length(Fmaster)
   # M1: WDNR
   # ==========================
   # was previously referred to as DNR, but changed to WDNR (Washington Dept. of Nat. Res.)
-
+    
     # ::::::::::::::::::::::::
     # Import/Modify
     # ::::::::::::::::::::::::  
-    Fr1 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_JHuinker_WDNR.xlsx', sheet = 'MASTER_MATRIX', range = "B1:C17") %>%
+    Fr1 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_JHuinker_WDNR.xlsx'), sheet = 'MASTER_MATRIX', range = "B1:C17") %>%
               slice(-1) %>%
               mutate_at(1, ~ as.numeric(.)) %>%
               replace(is.na(.), 0) %>%
@@ -296,7 +302,7 @@ length(Fmaster)
       # Import/Modify
       # ::::::::::::::::::::::::  
       
-        Fr2 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_LBrown_WDFW.xlsx', sheet = 'MASTER_MATRIX', range = "B3:C18") %>%
+        Fr2 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_LBrown_WDFW.xlsx'), sheet = 'MASTER_MATRIX', range = "B3:C18") %>%
                   rename(score = '...1',
                          ecofunction = '...2') %>%
                   mutate_at(1, ~ as.numeric(.),) %>%
@@ -342,7 +348,7 @@ length(Fmaster)
       # Note - NOAA representative updated their input
       # Fr3 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_MAGEL_NOAA.xlsx', sheet = 'MASTER_MATRIX', range = "B2:C13") %>%
       
-      Fr3 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_MAGEL_adjusted.xlsx', sheet = 'MASTER_MATRIX', range = "B2:C13") %>%
+      Fr3 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_MAGEL_NOAA_adjusted.xlsx'), sheet = 'MASTER_MATRIX', range = "B2:C13") %>%
                 rename(score = 'FUNCTION SCORE   (i.e., 1 to 5, with 5 being of highest importance)',
                        ecofunction = 'MASTER MATRIX') %>%
                 mutate_at(1, ~ as.numeric(.),) %>%
@@ -385,7 +391,7 @@ length(Fmaster)
       # Import/Modify
       # ::::::::::::::::::::::::  
       
-      Fr4 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_CREST.xlsx', sheet = 'MASTER_MATRIX', range = "B3:C14") %>%
+      Fr4 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_CREST_rev1.xlsx'), sheet = 'MASTER_MATRIX', range = "B3:C14") %>%
               rename(score = '...1',
                      ecofunction = '...2') %>%
               mutate_at(1, ~ as.numeric(.),) %>%
@@ -425,7 +431,7 @@ length(Fmaster)
       # ::::::::::::::::::::::::  
       
     
-      Fr5 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_BPA_AWhiting.xlsx', sheet = 'MASTER_MATRIX', range = "B3:C16") %>%
+      Fr5 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_AWhiting_BPA.xlsx'), sheet = 'MASTER_MATRIX', range = "B3:C16") %>%
                 rename(score = '...1',
                        ecofunction = '...2') %>%
                 mutate_at(1, ~ as.numeric(.),) %>%
@@ -469,7 +475,7 @@ length(Fmaster)
       # ::::::::::::::::::::::::  
       
       
-      Fr6 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_AHansen_USGS.xlsx', sheet = 'MASTER_MATRIX', range = "B2:C14") %>%
+      Fr6 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_AHansen_USGS.xlsx'), sheet = 'MASTER_MATRIX', range = "B2:C14") %>%
               rename(score = 'FUNCTION SCORE   (i.e., 1 to 5, with 5 being of highest importance)',
                      ecofunction = 'MASTER MATRIX') %>%
               mutate_at(1, ~ as.numeric(.),) %>%
@@ -509,7 +515,7 @@ length(Fmaster)
       # ::::::::::::::::::::::::  
      
         
-        Fr7 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_DAndrea_ODFW.xlsx', sheet = 'MASTER_MATRIX', range = "B1:C15") %>%
+        Fr7 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_DAndrea_ODFW.xlsx'), sheet = 'MASTER_MATRIX', range = "B1:C15") %>%
                 slice(-1) %>%
                 rename(score = '...1',
                        ecofunction = '...2') %>%
@@ -551,7 +557,7 @@ length(Fmaster)
       # ::::::::::::::::::::::::  
       
       
-      Fr8 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_TEP_YJ.xlsx', sheet = 'MASTER_MATRIX', range = "B1:C13") %>%
+      Fr8 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_TEP_YJ.xlsx'), sheet = 'MASTER_MATRIX', range = "B1:C13") %>%
                 slice(-1) %>%
                 rename(
                       score = '...1',
@@ -594,7 +600,7 @@ length(Fmaster)
      
       # --- pull out ecofunction importance (if present)
       
-      Fr9 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_CCorbett_LCEP.xlsx', sheet = 'MASTER_MATRIX', range = "B1:C13") %>%
+      Fr9 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_CCorbett_LCEP-update.xlsx'), sheet = 'MASTER_MATRIX', range = "B1:C13") %>%
                slice(-1) %>%
                rename(score = '...1',
                      ecofunction = '...2') %>%
@@ -681,7 +687,7 @@ length(Fmaster)
                               Group == 'TEP' ~ 'H',
                               Group == 'LCEP' ~ 'I')) %>%
                  
-              write_tsv('../data/workshops/stakeholder_function_scores_Anon_6_23_25.tsv')
+              write_tsv(paste0(data_out,'stakeholder_function_scores_Anon_6_27_25.tsv'))
                   
 # ############################
 # Appendix B. EMPA matrix import
@@ -699,7 +705,7 @@ length(Fmaster)
   # 9. LCEP (updated)
 
   # ==========================
-  # Define master indiciator list
+  # Define master indicator list
   # ==========================  
           
   # --- Final Indicators
@@ -709,7 +715,8 @@ length(Fmaster)
               'community composition',
               'crab abundance/ diversity',                          
               'fish abundance/ diversity',
-              'general habitat condition',                          
+              'general habitat condition', 
+              'hyporheic exchange', # REVISION
               'inundation',
               'invasive species',                                   
               'marsh vegetation distribution/ diversity/ invasives',
@@ -719,8 +726,10 @@ length(Fmaster)
               'sav/macroalgae distribution',
               'sediment accretion rates',                           
               'sediment characteristics',
+              'soil depth', # REVISION
               'water nutrient concentration',                       
-              'water quality')
+              'water quality',
+              'wave action') # REVISION
 
   # ==========================
   # Indicator notes
@@ -747,10 +756,8 @@ length(Fmaster)
     # ::::::::::::::::::::::::
       
       # The following were removed:
-      # 'soil depth',
-      # 'wave action', 
       # 'matrix habitat evaluation (ceerp)',    
-      # 'hyporheic exchange'
+      
 
     # ::::::::::::::::::::::::
     # ?
@@ -771,7 +778,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::  
     
-    m1 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_JHuinker_WDNR.xlsx', sheet = 'MASTER_MATRIX', range = "C2:T17") %>%
+    m1 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_JHuinker_WDNR.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:T17") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             replace(is.na(.), 0) %>% # note - using (.) fails based on the preceding pipe used. (magrittr, %>%, vs. base, %>%). See https://stackoverflow.com/questions/75982543/r-object-not-found-error-when-replacing-all-nas-in-a-dataframe-with-zero
             mutate(group = 'WDNR',
@@ -812,11 +819,11 @@ length(Fmaster)
 
       # Missing
       setdiff(Imaster, i)
-      # invasive species" 
+      # "hyporheic exchange"  "invasive species"  "wave action"  
 
       # Added, determined to be not applicable
       setdiff(i, Imaster)
-       # "soil depth" 
+       # character(0)
 
       
       # ::::::::::::::::::::::::
@@ -825,9 +832,12 @@ length(Fmaster)
       
         mm <- m1 %>%
                 
-              select(-"soil depth") %>%     # --- remove flagged indicators 
+              #select(-"soil depth") %>%     # --- remove flagged indicators 
                                             
-              mutate("invasive species" = 0) %>%  # --- add missing indicators 
+              mutate(
+                "hyporheic exchange" = 0,
+                "invasive species" = 0,
+                "wave action" = 0)  %>%  # --- add missing indicators 
               
               filter(ecofunction != 'shoreline stabilization') %>%  # --- remove flagged ecofunctions 
               
@@ -845,7 +855,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::
         
-      m2 <- read_xlsx(paste0(path, '../data/workshops/BUDM-functional-assessment-matrix_LBrown_WDFW.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:U18") %>%
+      m2 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_LBrown_WDFW.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:U18") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             slice(-1) %>%  # remove time frame
             mutate_at(2:19, ~ as.numeric(.)) %>%
@@ -880,11 +890,11 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "biomass accumulation"  "invasive species" 
+        # "biomass accumulation"  "invasive species"     "soil depth"
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
-        # "wave action" "matrix habitat evaluation (ceerp)"    "hyporheic exchange" 
+        # "matrix habitat evaluation (ceerp)"  
         
         
         
@@ -897,11 +907,11 @@ length(Fmaster)
               mm,
               
               m2 %>%
-                select(-c("wave action", 
-                          "matrix habitat evaluation (ceerp)",    
-                          "hyporheic exchange" )) %>%                   # --- remove flagged indicators 
+                select(-"matrix habitat evaluation (ceerp)"    
+                          ) %>%                   # --- remove flagged indicators 
                 mutate(
                   "biomass accumulation" = 0,
+                  "soil depth" = 0,
                   "invasive species" = 0))                          # --- add missing indicators 
                 
           
@@ -916,8 +926,8 @@ length(Fmaster)
     # ::::::::::::::::::::::::    
         
         
-    # m3 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_MAGEL_NOAA.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
-    m3 <- read_xlsx(paste0(path, '../data/workshops/BUDM-functional-assessment-matrix_MAGEL_adjusted.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
+    # m3 <- read_xlsx('BUDM-functional-assessment-matrix_MAGEL_NOAA.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
+    m3 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_MAGEL_NOAA_adjusted.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             replace(is.na(.), 0) %>%  # this fails if the magrittr pipe is base R's %>%
             mutate(group = 'NOAA',
@@ -942,7 +952,8 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "biomass accumulation" "inundation"           "invasive species"     "public access" 
+        # [1] "biomass accumulation" "hyporheic exchange"   "inundation"           "invasive species"     "public access"       
+        # [6] "soil depth"           "wave action"
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -963,6 +974,9 @@ length(Fmaster)
             mutate("biomass accumulation"  = 0,
                    "invasive species" = 0,
                    "inundation" = 0,
+                   "soil depth" = 0,
+                   "hyporheic exchange" = 0,
+                   "wave action" = 0,
                    "public access" = 0) %>%  # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
@@ -980,7 +994,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::
         
-    m4 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_CREST.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P14") %>%
+    m4 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_CREST_rev1.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:P14") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             slice(-1) %>%
             mutate_at(2:14, ~ as.numeric(.)) %>%
@@ -1007,7 +1021,8 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "biomass accumulation" "inundation"           "invasive species"     "public access"  
+        # "biomass accumulation" "hyporheic exchange"   "inundation"           "invasive species"     "public access"       
+        # "soil depth"           "wave action" 
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -1028,6 +1043,9 @@ length(Fmaster)
             mutate("biomass accumulation"  = 0,
                    "invasive species" = 0,
                    "inundation" = 0,
+                   "soil depth" = 0,
+                   "hyporheic exchange" = 0,
+                   "wave action" = 0,
                    "public access" = 0) %>%  # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
@@ -1045,7 +1063,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::    
        
-      m5 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_BPA_AWhiting.xlsx', sheet = 'MASTER_MATRIX', range = "C2:Q16") %>%
+      m5 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_AWhiting_BPA.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:Q16") %>%
             slice(-1) %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             mutate(across(`Water quality`:'BioMass accumulation', ~as.numeric(.))) %>%
@@ -1075,7 +1093,7 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "inundation"            "invasive species"      "public access"   
+        # "hyporheic exchange"  "inundation"  "invasive species"   "public access"  "soil depth"   "wave action"  
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -1095,6 +1113,9 @@ length(Fmaster)
             
             mutate("invasive species" = 0,
                    "inundation" = 0,
+                   "soil depth" = 0,
+                   "hyporheic exchange" = 0,
+                   "wave action" = 0,
                    "public access" = 0) %>%  # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
@@ -1112,7 +1133,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::    
        
-    m6 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_AHansen_USGS.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P14") %>%
+    m6 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_AHansen_USGS.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:P14") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             mutate(across(`Water quality`:'General habitat condition', ~as.numeric(.))) %>%
             replace(is.na(.), 0) %>% 
@@ -1142,7 +1163,8 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "biomass accumulation" "inundation"           "invasive species"     "public access"        
+        # "biomass accumulation" "hyporheic exchange"   "inundation"           "invasive species"     "public access"       
+        # "soil depth"           "wave action"        
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -1163,6 +1185,9 @@ length(Fmaster)
             mutate("biomass accumulation" = 0,
                    "inundation" = 0,
                    "invasive species" = 0,
+                   "soil depth" = 0,
+                   "hyporheic exchange" = 0,
+                   "wave action" = 0,
                    "public access" = 0) %>%  # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
@@ -1189,7 +1214,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::    
     
-    m7 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_DAndrea_ODFW.xlsx', sheet = 'MASTER_MATRIX', range = "C2:W15") %>%
+    m7 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_DAndrea_ODFW.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:W15") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             mutate(across(`Water quality`:'General habitat condition', ~as.numeric(.))) %>%
             replace(is.na(.), 0) %>% # note - using (.) fails based on the preceding pipe used. (magrittr, %>%, vs. base, %>%). See https://stackoverflow.com/questions/75982543/r-object-not-found-error-when-replacing-all-nas-in-a-dataframe-with-zero
@@ -1226,7 +1251,7 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "inundation"       
+        # "hyporheic exchange" "inundation"         "soil depth"         "wave action"        
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -1243,7 +1268,10 @@ length(Fmaster)
           m7 %>%
             # select(-...) %>%     # --- remove flagged indicators 
             
-            mutate("inundation" = 0) %>%  # --- add missing indicators 
+            mutate("inundation" = 0,
+                   "soil depth" = 0,
+                   "hyporheic exchange" = 0,
+                   "wave action" = 0) %>%  # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
             
@@ -1262,7 +1290,7 @@ length(Fmaster)
     # ::::::::::::::::::::::::    
     
 
-    m8 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_TEP_YJ.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
+    m8 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_TEP_YJ.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
             #slice(-1) %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             mutate(across(`Water quality`:'General habitat condition', ~as.numeric(.))) %>%
@@ -1293,7 +1321,8 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "biomass accumulation" "inundation"           "invasive species"     "public access"    
+        #  "biomass accumulation" "hyporheic exchange"   "inundation"           "invasive species"     "public access"       
+        # "soil depth"           "wave action" 
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -1315,6 +1344,9 @@ length(Fmaster)
               "biomass accumulation" = 0,
               "inundation" = 0,
               "invasive species" = 0,
+              "soil depth" = 0,
+              "hyporheic exchange" = 0,
+              "wave action" = 0,
               "public access" = 0) %>%             # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
@@ -1331,7 +1363,7 @@ length(Fmaster)
     # Import/Modify
     # ::::::::::::::::::::::::    
     
-    m9 <- read_xlsx('../data/workshops/BUDM-functional-assessment-matrix_CCorbett_LCEP.xlsx', sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
+    m9 <- read_xlsx(paste0(data_in,'BUDM-functional-assessment-matrix_CCorbett_LCEP-update.xlsx'), sheet = 'MASTER_MATRIX', range = "C2:P13") %>%
             rename(ecofunction = 'MASTER MATRIX') %>%
             mutate(across(`Water quality`:'General habitat condition', ~as.numeric(.))) %>%
             replace(is.na(.), 0) %>% # note - using (.) fails based on the preceding pipe used. (magrittr, %>%, vs. base, %>%). See https://stackoverflow.com/questions/75982543/r-object-not-found-error-when-replacing-all-nas-in-a-dataframe-with-zero
@@ -1357,7 +1389,8 @@ length(Fmaster)
         
         # Missing
         setdiff(Imaster, i)
-        # "biomass accumulation" "inundation"           "invasive species"     "public access"    
+        #  "biomass accumulation" "hyporheic exchange"   "inundation"           "invasive species"     "public access"       
+        # "soil depth"           "wave action"    
         
         # Added, determined to be not applicable
         setdiff(i, Imaster)
@@ -1378,6 +1411,9 @@ length(Fmaster)
               "biomass accumulation" = 0,
               "inundation" = 0,
               "invasive species" = 0,
+              "soil depth" = 0,
+              "hyporheic exchange" = 0,
+              "wave action" = 0,
               "public access" = 0) %>%             # --- add missing indicators 
             
             # filter(ecofunction != ...) %>%  # --- remove flagged ecofunctions 
@@ -1405,7 +1441,7 @@ length(Fmaster)
     setdiff(f, Fmaster)
     setdiff(Fmaster, f)
 
-    i <- colnames(mm)[2:19]
+    i <- colnames(mm)[3:22]
     setdiff(i, Imaster)
     setdiff(Imaster, i)
     
@@ -1437,10 +1473,10 @@ length(Fmaster)
                                         Group == 'ODFW' ~ 'G',
                                         Group == 'TEP' ~ 'H',
                                         Group == 'LCEP' ~ 'I')) %>%
-                        write_tsv('../data/workshops/stakeholder_matrices_Anon_6_23_25.tsv')
+                        write_tsv(paste0(data_out,'stakeholder_matrices_Anon_6_27_25.tsv'))
 
     
-    write_tsv(stakeholder_matrices, '../data/workshops/stakeholder_matrices_6_17_25.tsv')
+    #write_tsv(stakeholder_matrices, 'stakeholder_matrices_6_17_25.tsv')
     
 
 # ############################
