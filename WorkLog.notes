@@ -1,0 +1,654 @@
+-----------------------------------------------------------
+    References
+-----------------------------------------------------------
+
+
+	# --- basic ndvi facts & related papers
+	https://ipad.fas.usda.gov/cropexplorer/Definitions/spotveg.html
+
+	https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/j.1365-2664.2009.01643.x#b54
+
+	https://www.pnas.org/doi/10.1073/pnas.1504418112
+
+	https://link.springer.com/article/10.1007/s11676-020-01155-1
+
+	https://climatedataguide.ucar.edu/climate-data/ndvi-normalized-difference-vegetation-index-noaa-avhrr
+
+	# --- Interesting - To peruse:
+	https://www.sciencedirect.com/science/article/pii/S0013935122024823
+	
+	# --- random slopes  
+	https://journals.sagepub.com/doi/10.1177/09567976211046884?icid=int.sj-full-text.similar-articles.7
+
+
+
+#==============
+# --- to get
+#==============
+
+	# --- NDVI 
+	Tøttrup, A.P., Thorup, K., Rainio, K., Yosef, R., Lehikoinen, E. & Rahbek, C. (2008) Avian migrants adjust migration in response to environmental conditions en route. Biology Letters, 4, 685–688.
+
+	# --- for adopting an ndvi cutoff of 0.1 as being non-vegetated area:
+	Shen, M., Piao, S., Jeong, S.-J., Zhou, L., Zeng, Z., Ciais, P., Chen, D., Huang, M., Jin, C.-
+	S., Li, L.Z.X., Li, Y., Myneni, R.B., Yang, K., Zhang, G., Zhang, Y., Yao, T., 2015.
+	Evaporative cooling over the Tibetan Plateau induced by vegetation growth. Proc
+	Natl Acad Sci U S A 112 (30), 9299–9304
+
+GEE - time series modeling of ndvi: https://developers.google.com/earth-engine/tutorials/community/time-series-modeling
+https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/j.1365-2664.2009.01643.x
+
+
+-----------------------------------------------------------
+    General notes: BUDM 2025:: Frontiers Manuscript Work 
+-----------------------------------------------------------
+
+------------------------------
+"Tue Jun 17 10:31:56 2025"
+
+	-	lingering question. When scoring the Ecosystem Functions & their indicators, I assigned missing values a zero.
+		What would be the impact of assigning missing values NA instead? Which is better?
+	-	fixed the x-axis/facet_wrap strip labelling conflict in stakeholder_clean.R
+		*	also changed 'marsh veg. community  (A/D/N)' to 'veg. community (A/D/N)'' to better fit in the strip label box
+
+	-	Finished the last of the markdown files	
+------------------------------
+"Thu Jun 12 12:36:36 PDT 2025"
+
+	-	Finished transcribing R code for running the ndvi and lark Bayesian analyses.
+	-	Included a new 'stakeholder' section in the code where I copied over and cleaned
+		up my original scripts (in ~/Research/2024/budm/workshop/R/indicators.R
+
+------------------------------ 
+"Wed Jun 11 09:57:21 2025"
+
+	-	Working on transcribing R code to a markdown for both the ndvi and lark models.
+	-	RMarkdown:
+		+	Refs:
+				[]
+		+	Issues
+				*	figures
+					1. cannot get caption title or figure centering to work.
+
+------------------------------
+"Mon Jun  9 12:17:56 2025"
+
+	-	Got reviewer comment back. Really nothing to say about the statistical analyses, save
+		for some good notational checks here and there. One of the reviewers did not like the
+		tiered framework and took our presentation of it to task, albeit weakly. Chanda is addressing
+		those comments.
+
+	-	I have addressed:
+			+	issues related to acronyms (there were too many and confused one of the reviewers) - there were 39 (!)
+			+	model notation, including fixing one of the main model equations that got garbled by MS word.
+	-	Working on cleaning up code & data for upload to a repository. Thinking Dryad
+
+	
+------------------------------
+"Sun Apr 27 12:50:01 PDT 2025"
+
+	!To Do:
+		-	contrast models w/ and w/out autocor
+		# https://discourse.mc-stan.org/t/argument-autocor-should-be-specified-within-the-formula-argument/17568/11
+		
+
+------------------------------
+"Wed Apr 23 13:50:33 PDT 2025"
+
+	-	pulled frontiers ms from sharepoint <Frontiers_ms_sharepoint_4_23_25.docx>. Editing locally
+
+	-	renamed Kyle's lark data from <SHLA annual by site-zone.csv> to <SHLA_year_site_zone.csv>
+	 
+------------------------------
+"Thu Apr 10 19:44:34 PDT 2025"
+
+	-	made some progress writing sections for the DAG intro and the satellite methods.
+	-	discussed changing the manuscript format with Chanda. Need to move the workshop summary and DAG to intro.
+	-	made good progress with my priors.
+	!To Do - adventures in prior co-variance !
+	
+----------------------------
+"Tue Apr  8 14:38:25 2025"
+
+	-	Working on using regularizing priors. 
+		+	Raises the question of how 0 + Intercept & 0 + Intercept + (1|level) work together.
+		
+----------------------------
+"Wed Apr  2 13:42:28 2025"
+
+	-	Put some slides together for meeting w/ Perkey  & Chanda tomorrow.
+----------------------------
+"Tue Apr  1 09:49:59 2025"
+
+	-	Finalized some plots yesterday in the frontiers_ms_v2.key document. 
+	-	Tried to fit the m3 model, which includes zone, with zone as an index to get individual slopes  
+		for each zone level (ala McElreath), but was unsuccessful.
+	-	I am also uncertain about the model structure for models m4 and m4b. When including the interaction  
+		between zone & yearS, I should retain the main effects of zone (zone * yearS), not just the interaction 
+		(zone:yearS). However, the fuller notation of zone * yearS results in one of the zones becoming the  
+		reference level, while in the interaction only model each of the zones is included. Not sure why yet.  
+	-	Finished up my prior predictive simulations in Appendix E. based on a couple of Solomon Kurz posts:
+		+	https://solomonkurz.netlify.app/blog/2023-06-25-causal-inference-with-beta-regression/
+		+	https://solomonkurz.netlify.app/blog/2023-05-14-causal-inference-with-gamma-regression-or-the-problem-is-with-the-link-function-not-the-likelihood/
+	
+	!TO DO: Refit the main models using regularizing priors based on the prior predictive sims.
+
+
+----------------------------
+"Fri Mar 28 13:10:52 PDT 2025"
+
+	-	There is a strong correlation between random slopes and intercepts in models 2 & 3. Sites with lower ndvi tend to show a higher growth rate over time.
+	
+----------------------------
+"Thu Mar 27 09:39:42 2025"
+
+	
+	-	Received Sean's NDVI data last week and started fitting some Beta models this week. Exploratory  
+		model fits moved to fits/exploratory. 
+	-	Spoke briefly w/ Kyle yesterday. Constructive comments included:
+		+	Kyle noticed an shared outlying NDVI value across sites (See slide deck). 
+			*	Asked Sean to look into it & to get me the missing site from zone f (Government Island).
+		+	We currently only have 1 site for zones a & f. We've been waiting on Rod to send us an ROI 
+			for the historic DM placement site outside of Ilawco Harbor, but no word so far. 
+			*	Emailed Rod yesterday about it.
+
+	-	Cleaning up the exploratory model structures, diagnostics, and plots today for data on zones b-e only.
+
+	! To Do:
+		-	Order random slope plot by site increasing upstream.
+		-	Adjust error bars of above plot to reflect a slope of zero. What should the sigma be?
+		-	Correlation between intercepts & slopes.
+		-	Try to collapse ndvi x year x site to ndvi x year x zone.  
+
+
+----------------------------
+"Tues Mar 25 11:23:34 2025"
+
+	-	Starting to fit a Beta model to Sean's NDVI data
+		+ 	note, in looking for guidance on priors for NDVI values, I came across the SAVI index, which appears to be
+			NDVI corrected for soil reflectance. Might be interestig to compare.
+			See: https://www.usgs.gov/landsat-missions/landsat-soil-adjusted-vegetation-index
+
+----------------------------
+"Tue Mar  4 13:44:26 PST 2025"
+
+	-	Wasn't successful in cropping the landsat files I downloaded with the shapefiles that Megan sent.
+		+ attempts recorded in Appendix C. of the main.R file.
+
+	-	Subsequent to the above, I met w/ Sean Carroll and shared the protocol outlined in ndvi_data_table_example_2_27_25.xlsx
+		(w/ in the data folder). He is going to apply steps 1 - 10 using the same shapefiles that Megan sent.
+		No buffer. Output will be one final max NDVI raster per year at each site. He will share these raster files 
+		either through DOD safe or the rdeDrive (pub) w/ me. I want to work with the data at this level to get a feel for 
+		it prior to applying the protocol.  
+
+----------------------------
+"Sun Mar  2 10:19:46 2025"
+
+	-	! Megan Thayne came through with the 30 deposition shapefiles for Rice, Deer, and Lord Islands Friday
+	-	Using the above, I am working in R to pull landsat data directly
+		*	In Earch Explorer I am selectin
+
+----------------------------
+"Wed Feb 26 10:34:48 PST 2025"
+
+	-	! Thinking about the mdodeling challenges. What if, working off of the max(ndvi) raster for a season,
+		! we create a ratio of the cummulative area scaled by ndvi relative to the total area? Then I could use
+		! a logit link. 
+
+----------------------------
+"Tue Feb 25 16:44:16 PST 2025"
+
+! Check notes versions between MacBook & MacPro
+
+	-	Sean Carroll has taken over the job of pulling the satellite images (more on that later)
+	-	Started to simulate some data to troubleshoot model fitting. See Models.R :: Appendix A. Simulated data
+		+	Jump to Simulating w/ lme4. Below are some issues:
+			*	In using the simulate() tool and the example cited in this section (https://rpubs.com/adrbart/random_slope_simulation), I can reproduce the example's findings exactly using the lme4::lmer() approach.
+				When I switch to the brms() model, I do a good job of estimating the fixed effects and the covariance
+				between random intercept & slope, but I do a terrible job at capturing the original variance parameters.
+				Why?
+
+			* Could the above be related to the priors?
+			
+			* brms() automatically standardizes the predictors, right? See Solomon's longitudinal book about that and the implications for modeling time. 
+
+			* tinker with the notion of transforming ndvi using cos to bound the 
+
+
+----------------------------
+"Fri Jan 31 15:18:01 2025"
+
+	-	Methdological mod: rather than using a lowtide polygon to set my ROI bookends (earliest-latest years),
+		I am using hightide polygons to capture more of the upland area. I will then focus on the changes within
+		the areal difference between these polygons. At Rice Isl. most of this change occurs along the margins, but 
+		there is a noticeable emphasis on the NW corner where we see ~ a 2.4 hectare increase in area that is mostly
+		covered in upland vegetation.
+
+
+	-	Revised the Rice island approach to calculate NDVI across just new areas, where new area is calculated as
+		the difference between the latest polygon (2024) and the earliest (2003). Polygons are drawn using an image
+		taken a what appears to be a high tide. Need to refine/verify. Not sure if using the low tide is meaningful.
+		NEEDS A GROUP DECISION
+
+		
+----------------------------
+"Fri Jan 31 09:27:19 2025" (from yesterday)
+
+!Tasks 
+	1. (Max) NDVI @ Rice 2000 -> 2023 # Landsat images
+		(# of images used to create each yearly summary of Maximum NDVI values x pixel)
+		a. 2000 - 1 
+		b. 2001 - 1 
+		c. 2002 - 1
+		d. 2003 - 1 (coverage issue - contains jagged gap filled in with the background color)
+		e. 2004 - 0 
+		f. 2005 - 1 (coverage issue)
+		g. 2006 - 1 (coverage issues)
+		h. 2007 - 0 
+		i. 2008 - 0 
+		j. 2009 - 3 
+		k. 2010 - 1 (coverage issues)
+		l. 2011 - 0
+		m. 2012 - 2
+		n. 2013 - 0
+		o. 2014 - 0
+		p. 2015 - 2
+		q. 2016 - 3
+		r. 2017 - 2
+		s. 2018 - 3
+		t. 2019 - 3 (coverage issues)
+		u. 2020 - 5
+		v. 2021 - 2 (coverage issues - two jagged gaps and these [unlike the others] are larger and purple?)
+		w. 2022 - 3
+		x. 2023 - 5
+
+	2. Process NDVI images in R - Done. 
+
+
+! To Do:
+	- In GEE:
+		+	In Rice_Is.js, Export.image.toDrive() function, need to set attribute name to NDVI. Seems to default
+			to the filename. Ex (in R):
+				// img <- stars::read_stars('../GEE/images/rice/Rice_Max_NDVI_2000.tif')
+				// img
+				// stars object with 2 dimensions and 1 attribute
+				// attribute(s):
+				//                                Min.      1st Qu.      Median       Mean    3rd Qu.     Max.  NA's
+				// Rice_Max_NDVI_2000.tif  -0.05891007 -0.008141954 0.007369594 0.02245503 0.02411463 0.344698 15420
+				// dimension(s):
+				//	from  to offset      delta refsys point x/y
+				//  x    1 365 -123.7  8.983e-05 WGS 84 FALSE [x]
+				//  y    1 113  46.26 -8.983e-05 WGS 84 FALSE [y]	
+		+	Add time stamp to image metadata or attribute
+
+----------------------------
+Wed Jan 29 18:40:09 PST 2025
+
+	-	Created new polygon using 08/2023 image in GEP, saved as .kml.
+	-	.kml converted to shapefile in R
+	-	shapefile imported as an 'Asset' into GEE and used to set the ROI
+	-	tests:
+		! 2020 - 1 image 
+		! 2023 - 5 images
+
+	- To Do: 
+		+	Calculate NDVI & plot imags in R
+		+	Clean up GEE java script and share w/ <Kyle's GIS POC>
+		+	Try to replicate GEE work in R (from satellite imagery import to NDVI image export)
+		+	Contrast using MAX vs MEAN/SD as summary metrics
+		+	Create time series
+		+	Compare to different satellite
+		+  Tinker w/ a model (think of McElreath's cherry blossom model as a 'simple' LMM appraoch)
+
+
+----------------------------
+Tue Jan 28 15:30:00 PST 2025
+
+	-	Looking @ java GEE script shared by Kyle's GIS district POC
+		+	used Copernicus Sentinel 2 imagery ( 10 m resolution, 2015 -> present)
+		+	consider contrasting above results w/ landsat 
+		+ 	why reproject ? 
+
+-----------------------------
+Thu Jan 23 15:27:29 PST 2025
+
+
+	-	My google cloud account is set to expire 2/8/25 and I will loose my free access to GEE !
+		ugh. 
+	-	Priority To Do:
+		+	Create reprex for downloading a time series of Landsat images and calculating yearly NDVI values at a site.
+		+	Compare results to directly downloading the same Landsat data from USGS Earth Explorer.
+			# useful links/references:
+			USGS Earth Explorer: !  https://ers.cr.usgs.gov/login
+
+			Tutorials:
+
+				! https://cran.r-project.org/web/packages/satellite/vignettes/landsat-calibration.html
+-----------------------------
+Thu Jan 16 15:17:02 PST 2025
+
+	-	Frontiers ms / NDVI work
+		+	Kyle may be able to help streamline/expedite the satellite imagery processing and 	calculation of the NDVD - sweet. Meeting tomorrow
+		+	He also offers to pull in the Streaked Horned Lark monitoring data at Rice Island.
+			Combined w/ the gull deterance work, Rice Island is shaping up to be a strong candidate case study for the Frontiers ms.
+		+	Organize additional sites by ecohydraulic region
+		+	Have 23 days left on my Google Cloud account. Seems separate from Google Drive. This may be the default storage container for my GEE efforts so far. Checking ...
+		+	If Kyle can help with the Rice Island work, that would free me up to replicate the process across the other sites Rod identified up river. Maybe fit a multi-level model.
+			*	Sites x ecohydraulic zone (based on Jay et al. 2016 & Borde et al. 2020)
+				:  location, ecohydro zone (long, lat)
+				:	Rice Island, Zone 1 (-123.707251°, 46.249660°)
+				:	Tenasillahe Island, Zone 2 (-123.434979°, 46.209160°) ! fun fact Lark Island (Eastern tip of Tenasillahe Isl., https://www.estuarypartnership.org/locations/campsite/lark-island-eastern-tip-of-tenasillahe-or)
+				:	Whites Isl., Zone 2 (-123.312664°, 46.148659°)
+				:	Lord Isl., Zone 3 (-123.002823°, 46.124782°)
+				: 	Deer Isl., Zone 3 (-122.848115°, 45.984461°)
+				: 	Frenchies, Zone 4 (-122.761709°, 45.668799°)
+				:	
+
+
+		!!!!!! Questions for Kyle tomorrow
+			*	juxtaposing rkm over google earth for Columbia?
+			*	anyway to piggy back on the district's access to the link he sent me?
+			*	lark monitoring @ Tenasillahae Isl. ?
+			*	need an objective way to outline an area of interest for each location
+			*	need locations in ecohydraulic zones 5. Would be nice to have 2 in each.
+
+
+	-	2023 Tech. Report
+		+	Shared comments w/ Chanda's summary write-up for Frontiers. Due tomorrow. Kyle did too.
+
+
+
+
+-----------------------------
+Tue Dec 17 19:13:17 PST 2024
+
+	-	Had a good meeting with Rod yesterday. He helped identify the other sites in this list and
+		I pinned them in GE pro. Consider using his hand-drawn outlines as ROIs for each
+		site.
+
+	-	The file Rice_Isl.js is becoming a bit of a mess. Moving forward I will create
+		individual files for different tasks.
+
+	-	Created a new file, view_ndvi.js. This imports an image collection, calculates
+		ndvi, then the median value across the set, and plots it in the gee viewer.
+
+	-	To do:
+		+	there is export code in Rice_Isl.js but I'm having trouble reconstructing what
+			I see in the gee viewer outside of gee. There are several examples in the R folder
+			that I tried visualizing using raster. The images are close, but the quality seems
+			reduced and there are diagonal white lines across the ROI.
+				*	it would be helpful to be able to view both the (normal, visible spectrum satellite image and the false color ndvi image.
+		+	I need to be able to verify the ndvi numbers within a given image.
+		+	I will likely have to average over a growing season to accound for cloudy days. Then
+			repeate this process across years.
+
+
+	-	This page talks about creating (and visualizing) composites. This may come in handy. 	
+		Revisit: https://developers.google.com/earth-engine/guides/ic_visualization
+
+
+Mon Dec 16 10:24:08 PST 2024
+
+	-	?s for Rod:
+
+		- 	General
+				+	Need an objective way to delineate project area for each budm example. 
+					How to select region of interest (ROI) for each island spatially and temporally?
+					* 	space: work with Rod to create polygons? He has blue contours around most sites but these seem to be simple shapes drawn in pptx. 
+					* 	time: peak growing season (August?). Won't always be able to have an image in
+						a given month. What about the hydrograph?
+		-	Files
+				+	Total of 
+				+	<DM_palcement_inadvertant_hab_creation> 
+					*	Are the blue polygons shape files? That would be nice.
+					* 	1st slide. Confirm sites and provide coordinates.
+						 top row - Brown Island? (W-46.3-UP). Need coordinates. Largest increase in habitat? (upstream end of puget island lower columbia - Whites Island)
+						 middle - Tenasillahe Island ? (O-38.3-UP )
+						 bottom - Skamokawa? Slide tags it as O-33.5 but Table 2-7 (usace, 2024) doesn't have this listed. There is a O-33.4 that's Skamokawa.
+						 (lord island, longview)
+
+		
+
+		- 	Islands
+				+	Deer Island - <Deer_Island_Uplandplacement_forming_DS_habitat_short.pptz>
+					This is an upland placement site, O-77.0-UP. Upland sites represent 13.3 % of
+					total placement volume expected for the next 20 yrs (Fig. 2-12, usace, 2024). 
+					Most of the area Rod outlines in his slide is often submerged over the years. 
+
+
+Tue Dec 10 16:26:30 PST 2024
+
+	-	managed to create a java script in GEE to calculate NDVI over an ROI (Rice_Isl.js).
+		Can manually flip through years. Used Rice Island as a primer. Useable
+		years ranged from 2000 - 2023
+
+	-	next: work on producing temporal and spatio-temporal time series and exporting
+		them. See time series links in the GEE section for examples to start with next 
+		time.
+
+  "Wed Dec  4 09:49:14 2024"
+   - Summary of yesterday's work:
+     	+ 	Used Rice Island site for exploratory work on satellite imagery
+     	+ 	Images from Google Earth (GE) are sharp and show a progression of sand and vegetation
+       	over time, but not georeferenced. They get saved as simple images (png or jpg). 
+       	Using GE Pro - desktop program, which seems equivalent to the browser version.
+      +	I can georeference these images by marking a minimum of three locations around my
+      	area of interest (AOI) and recording their coordinates in GE pro. These sites were informative:
+      	* https://gis.stackexchange.com/questions/249700/google-earth-image-appears-flat-and-in-the-wrong-location-when-georeferencing-in
+      	* https://guides.lib.utexas.edu/georeference-raster-data/qgis-georeference-by-map-features
+      	* (somewhat useful) https://github.com/jsoma/clipped-and-georeferenced-images-from-google-earth-in-qgis-3?tab=readme-ov-file
+
+   - Aquiring images with RGB + Near Infrared (NIR) bands is my current hurdle. The GE image I used of 
+   	Rice Island (2024) only had RGB. Can't tell if the NIR band is there and just not listed as a dimension
+   	or simply absent. The raster file suggests the latter:
+
+   		rice_2024 <- terra::rast('../data/LCR_BUDMs/Rice/Rice_Isl_test_geoR.tif')
+
+   		rice_2024
+				class       : SpatRaster 
+				dimensions  : 885, 1921, 3  (nrow, ncol, nlyr)
+				resolution  : 2.176796, 2.176796  (x, y)
+				extent      : 443771, 447952.6, 5121142, 5123068  (xmin, xmax, ymin, ymax)
+				coord. ref. : WGS 84 / UTM zone 10N (EPSG:32610) 
+				source      : Rice_Isl_test_geoR.tif 
+				colors RGB  : 1, 2, 3 
+				names       : Rice_Isl_test_geoR_1, Rice_Isl_test_geoR_2, Rice_Isl_test_geoR_3 
+
+			terra::nlyr(rice_2024)
+			3
+
+	-	Through Google Earth Engine (GEE) I may be able to search through specific sources that include
+		NIR layers (Landsat and Sentinel images)
+		
+			https://developers.google.com/earth-engine/datasets
+
+			https://developers.google.com/earth-engine/datasets/catalog?filter=10%205122030.10%20445482.81
+
+	-	In looking through the GEE data catalog, I wonder if this one couldn't be searched for wetland changes
+		around Yaquina Bay: 
+			https://developers.google.com/earth-engine/datasets/catalog/JCU_Murray_GIC_global_tidal_wetland_change_2019#bands
+
+
+# --- open sources for satellite imagery
+https://skywatch.com/free-sources-of-satellite-data/
+
+# --- Earth Explorer
+	https://earthexplorer.usgs.gov/
+	
+
+# --- Rice Isl.
+# CRS: EPSG:32610 - WGS 84 / UTM zone 10 N
+
+	-	marker
+		445482.81 m E
+		5122030.10 m N
+
+	-	upper left corner
+		444513.00 m E
+		5122814.00 m N
+
+	-	upper right corner
+		447050.00 m E
+		5122795.00 m N
+
+	- lower right corner
+		447074.00 m E
+		5121604.00 m N
+
+
+
+
+
+# ========================
+# --- Image processing resources
+# ========================
+
+# ---------------
+#	General
+# ---------------
+
+	remote sensing misc
+	https://www.gears-lab.com/people/
+
+	Earth lab as some useful info
+	https://www.earthdatascience.org/courses/earth-analytics/lidar-raster-data-r/introduction-to-spatial-metadata-r/
+
+	Earth Explorer (not sure how useful this site is for basemaps)
+	https://earthexplorer.usgs.gov/
+
+
+	# --- NDVI
+
+		USGS - NDVI - foundation for remote sensing phenology:
+
+		https://www.usgs.gov/special-topics/remote-sensing-phenology/science/ndvi-foundation-remote-sensing-phenology
+
+		MODIS Terra Daily NDVI:
+		https://developers.google.com/earth-engine/datasets/catalog/MODIS_MOD09GA_006_NDVI#description
+		- the above will also link to an example script w/ palette
+
+		https://github.com/spatialstatisticsupna/RGISTools/blob/master/R/varEVI.R
+		
+		https://gis.stackexchange.com/questions/127617/generating-ndvi-with-multi-channel-images
+
+		https://www.earthdatascience.org/courses/earth-analytics/multispectral-remote-sensing-data/vegetation-indices-NDVI-in-R/
+
+		https://www.google.com/search?q=calculate+NDVI+from+google+earth+pro&sca_esv=427fd9fc564ca397&sxsrf=ADLYWIJN5tbfxI2XrYQosrNAtvqKWgC0tQ%3A1733261738610&ei=qnlPZ631JLy90PEPlOGtqQQ&ved=0ahUKEwit8u2Rx4yKAxW8HjQIHZRwK0UQ4dUDCA8&uact=5&oq=calculate+NDVI+from+google+earth+pro&gs_lp=Egxnd3Mtd2l6LXNlcnAiJGNhbGN1bGF0ZSBORFZJIGZyb20gZ29vZ2xlIGVhcnRoIHBybzIFECEYoAEyBRAhGKABMgUQIRigATIFECEYoAEyBRAhGKsCSLwPUPcHWMsJcAF4AZABAJgBVaAB4wGqAQEzuAEDyAEA-AEBmAIEoALwAcICChAAGLADGNYEGEeYAwCIBgGQBgiSBwE0oAfnDA&sclient=gws-wiz-serp
+
+# ---------------
+#	QGIS
+# ---------------
+	https://www.qgis.org/project/overview/
+
+	https://docs.qgis.org/2.18/en/docs/training_manual/index.html
+
+# ---------------
+#	R
+# ---------------
+
+https://www.neonscience.org/resources/learning-hub/tutorials/dc-raster-data-r
+
+# --- spatial statistics tools
+	https://github.com/spatialstatisticsupna/RGISTools
+
+extracting green band from exported google earth image
+https://gis.stackexchange.com/questions/336093/how-to-detect-green-areas-in-google-earth-imagery-using-r
+
+
+# ---------------
+#	Google Earth Pro
+# ---------------
+
+# coordinate conversions across CRSs:
+http://rcn.montana.edu/resources/Converter.aspx
+
+
+# to 'flatten' and overhead view, key 'u'
+
+
+# ---------------
+#	GEE
+# ---------------
+	
+	# python examples & geemap: https://courses.geemap.org/#create-an-interactive-map
+
+	https://calekochenour.github.io/remote-sensing-textbook/03-beginner/chapter11-image-collection-iteration.html
+
+	# --- scripts found while searching that may be useful:
+
+	https://gis.stackexchange.com/questions/327791/access-an-image-from-image-collection-in-google-earth-engine
+
+
+
+	# --- NDVI time series
+	https://calekochenour.github.io/remote-sensing-textbook/03-beginner/chapter11-image-collection-iteration.html
+
+	https://stackoverflow.com/questions/56183771/how-to-create-time-series-ndvi-for-each-polygon-contained-in-a-feature-collect
+
+	https://gis.stackexchange.com/questions/456755/google-earth-engine-ndvi-calculation-for-polygon-results-in-same-mean-for-first
+
+	https://spatialthoughts.com/2020/04/13/extracting-time-series-ee/
+
+	https://www.neonscience.org/resources/learning-hub/tutorials/aop-gee-ndvi-timeseries
+
+	https://gis.stackexchange.com/questions/456755/google-earth-engine-ndvi-calculation-for-polygon-results-in-same-mean-for-first
+
+	# --- script to navigate to a specific site & center the image (ex: Rice Island)
+	var ee = require('ee');
+
+
+
+	var easting = 445482.81; 
+
+	var northing = 5122030.10; 
+
+	var utmZone = 10;
+
+
+
+var point = ee.Geometry.Point([easting, northing], {'crs': 'EPSG:326' + utmZone});
+
+Map.centerObject(point);
+
+
+
+# --- for reference sites:
+
+https://www.estuarypartnership.org/our-work/monitoring
+
+
+# ########################
+# --- Data
+# ########################
+
+
+# ========================
+# --- Candidate BUDM sites
+# ========================
+
+
+# ========================
+# --- Candidate ref. sites
+# ========================
+
+
+# ------------------------
+# --- satellite imagery
+# ------------------------
+
+Brief explanation of satellites and their imagery: https://eos.com/blog/historical-satellite-images/
+
+
+https://earthexplorer.usgs.gov/
+
+https://dataspace.copernicus.eu/
+
+https://earthengine.google.com/
+
+
+
+# ------------------------
+# --- LCEP Monitoring program
+# ------------------------
+https://www.estuarypartnership.org/our-work/monitoring/ecosystem-monitoring-program
+
